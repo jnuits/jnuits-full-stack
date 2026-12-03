@@ -143,10 +143,11 @@ export function PortalShell({
     getDefaultExpandedGroups(navGroups)
   );
 
-  useEffect(() => {
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
     if (sidebarOpen) setSidebarOpen(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname]);
+  }
 
   // Restore focus to toggle button when sidebar closes
   useEffect(() => {
@@ -209,15 +210,21 @@ export function PortalShell({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [sidebarOpen]);
 
-  useEffect(() => {
-    setExpandedGroups((current) => {
-      const next = new Set(current);
-      for (const group of navGroups) {
+  const [prevNavGroups, setPrevNavGroups] = useState(navGroups);
+  if (navGroups !== prevNavGroups) {
+    setPrevNavGroups(navGroups);
+    const next = new Set(expandedGroups);
+    let changed = false;
+    for (const group of navGroups) {
+      if (!next.has(group.label)) {
         next.add(group.label);
+        changed = true;
       }
-      return next;
-    });
-  }, [navGroups]);
+    }
+    if (changed) {
+      setExpandedGroups(next);
+    }
+  }
 
   function toggleGroup(label: string) {
     setExpandedGroups((current) => {

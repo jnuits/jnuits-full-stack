@@ -1,7 +1,7 @@
 "use server";
 
 import { buildSingletonBodyUpdate } from "@/lib/content/singleton-edit-policy";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
@@ -385,8 +385,12 @@ export async function saveContentPage(formData: FormData) {
 
     revalidatePath("/admin/content");
     revalidatePath("/admin/content/pages");
-    if (slug === "home" || slug === "footer") {
+    if (slug === "home") {
       revalidatePath("/");
+    }
+    if (slug === "footer") {
+      revalidateTag("site-footer", "max");
+      revalidatePath("/", "layout");
     }
     if (slug === "about") {
       revalidatePath("/about");

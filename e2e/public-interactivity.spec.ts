@@ -93,15 +93,27 @@ test("site font families and required weights load from the rendered CSS variabl
   expect(loaded).toEqual(["--font-sans", "--font-mono", "--font-serif", "--font-bengali"].map(variable => ({ variable, defined: true, loaded: true })));
 });
 
-test("nonced HTML disallows intermediary transformations and uses fresh matching nonces", async ({ request }) => {
+test("public HTML serves static CSP while auth HTML disallows transforms and uses fresh matching nonces", async ({ request }) => {
+  const expectedRelease = process.env.PUBLIC_SMOKE_EXPECTED_SHA;
+
+  const publicResponse = await request.get("/certificates", { headers: { accept: "text/html" } });
+  expect(publicResponse.status()).toBe(200);
+  if (expectedRelease) {
+    expect(expectedRelease).toMatch(/^[a-f0-9]{40}$/i);
+    expect(publicResponse.headers()["x-jnuits-release"], "public domain must serve the expected build").toBe(expectedRelease);
+  }
+  const publicCsp = publicResponse.headers()["content-security-policy"];
+  expect(publicCsp).toContain("default-src 'self'");
+  expect(publicCsp).toContain("object-src 'none'");
+  expect(publicCsp).not.toContain("'unsafe-eval'");
+
   const nonces: string[] = [];
   for (let attempt = 0; attempt < 2; attempt++) {
-    const response = await request.get("/certificates", { headers: { accept: "text/html" } });
+    const response = await request.get("/portal/login", { headers: { accept: "text/html" } });
     expect(response.status()).toBe(200);
-    const expectedRelease = process.env.PUBLIC_SMOKE_EXPECTED_SHA;
     if (expectedRelease) {
       expect(expectedRelease).toMatch(/^[a-f0-9]{40}$/i);
-      expect(response.headers()["x-jnuits-release"], "public domain must serve the expected build").toBe(expectedRelease);
+      expect(response.headers()["x-jnuits-release"], "auth route must serve the expected build").toBe(expectedRelease);
     }
     const cacheControl = response.headers()["cache-control"];
     expect(cacheControl).toContain("no-store");

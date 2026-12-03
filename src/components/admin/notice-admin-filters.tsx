@@ -42,10 +42,12 @@ export function NoticeAdminFilters({
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
   const [queryValue, setQueryValue] = useState(query);
+  const [prevQuery, setPrevQuery] = useState(query);
 
-  useEffect(() => {
+  if (query !== prevQuery) {
+    setPrevQuery(query);
     setQueryValue(query);
-  }, [query]);
+  }
 
   useEffect(() => {
     if (queryValue === query) {

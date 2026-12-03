@@ -4,6 +4,8 @@ import { PublicFormScreen } from "@/components/forms/public-form-screen";
 import { loadPublishedForm } from "@/lib/forms/repository";
 import { getAuthCaptchaUiConfig } from "@/lib/security/captcha";
 
+export const revalidate = 300;
+
 export default async function PublicFormPage({
   params,
 }: {

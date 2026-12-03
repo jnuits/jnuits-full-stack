@@ -41,6 +41,7 @@ function PublicNavLink({
       href={item.href}
       key={item.href}
       onClick={onNavigate}
+      prefetch={false}
     >
       {item.label}
     </Link>
@@ -137,6 +138,7 @@ function NavDropdownMenu({
               setOpen(false);
               onNavigate?.();
             }}
+            prefetch={false}
             role={mode === "desktop" ? "menuitem" : undefined}
             tabIndex={open ? 0 : -1}
           >
@@ -275,6 +277,7 @@ export function SiteHeader() {
               className="primary-button site-header-auth-button text-sm"
               href="/portal/dashboard"
               onClick={() => setMobileOpen(false)}
+              prefetch={false}
             >
               Portal
             </Link>

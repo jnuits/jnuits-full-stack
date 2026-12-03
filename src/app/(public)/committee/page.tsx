@@ -5,6 +5,8 @@ import { CommitteePageSkeleton } from "@/components/committee/CommitteePageSkele
 import { CommitteePageClient } from "@/components/committee/CommitteePageClient";
 import { getPublicCommitteeDirectory } from "@/lib/committee/public";
 
+export const revalidate = 300;
+
 export const metadata: Metadata = {
   title: "Executive Committee & Advisors - JnU IT Society",
   description:

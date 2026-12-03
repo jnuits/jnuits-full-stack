@@ -118,26 +118,35 @@ async function instrument(page: Page, preference: string | null, denied = false)
   }, { preference, denied });
 }
 
-test("production head bootstrap and executable scripts share the strict response nonce", async ({ request }) => {
-  const response = await request.get("/", { headers: { accept: "text/html" } });
-  expect(response.status()).toBe(200);
-  const csp = response.headers()["content-security-policy"];
-  const nonce = csp?.match(/'nonce-([^']+)'/)?.[1];
+test("production head bootstrap and executable scripts share the strict response nonce on auth routes", async ({ request }) => {
+  const authResponse = await request.get("/portal/login", { headers: { accept: "text/html" } });
+  expect(authResponse.status()).toBe(200);
+  const authCsp = authResponse.headers()["content-security-policy"];
+  const nonce = authCsp?.match(/'nonce-([^']+)'/)?.[1];
   expect(nonce).toBeTruthy();
-  const scripts = csp.split(";").find(value => value.trim().startsWith("script-src"));
+  const scripts = authCsp.split(";").find(value => value.trim().startsWith("script-src"));
   expect(scripts).toContain("'strict-dynamic'");
   expect(scripts).not.toMatch(/unsafe-inline|unsafe-eval/);
-  const html = await response.text();
-  const head = html.match(/<head[^>]*>([\s\S]*?)<\/head>/i)?.[1];
-  expect(head).toContain('id="jnuits-theme-init"');
-  const bootstrap = head?.match(/<script([^>]*)id="jnuits-theme-init"([^>]*)>/)?.[0];
+  const authHtml = await authResponse.text();
+  const authHead = authHtml.match(/<head[^>]*>([\s\S]*?)<\/head>/i)?.[1];
+  expect(authHead).toContain('id="jnuits-theme-init"');
+  const bootstrap = authHead?.match(/<script([^>]*)id="jnuits-theme-init"([^>]*)>/)?.[0];
   expect(bootstrap).toContain(`nonce="${nonce}"`);
-  for (const script of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)) {
+  for (const script of authHtml.matchAll(/<script\b([^>]*)>/gi)) {
     const type = script[1].match(/type=["']([^"']+)["']/i)?.[1];
     if (!type || type === "text/javascript" || type === "module") {
       expect(script[1]).toContain(`nonce="${nonce}"`);
     }
   }
+
+  const publicResponse = await request.get("/", { headers: { accept: "text/html" } });
+  expect(publicResponse.status()).toBe(200);
+  const publicCsp = publicResponse.headers()["content-security-policy"];
+  expect(publicCsp).toContain("default-src 'self'");
+  expect(publicCsp).not.toContain("'unsafe-eval'");
+  const publicHtml = await publicResponse.text();
+  const publicHead = publicHtml.match(/<head[^>]*>([\s\S]*?)<\/head>/i)?.[1];
+  expect(publicHead).toContain('id="jnuits-theme-init"');
 });
 
 const cases = [

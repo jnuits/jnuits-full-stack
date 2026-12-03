@@ -38,11 +38,11 @@ export default function AlumniAccessPage() {
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link className="primary-button" href="/register">
+            <Link className="primary-button" href="/register" prefetch={false}>
               Claim invited profile
               <ArrowRight aria-hidden="true" size={17} />
             </Link>
-            <Link className="secondary-button" href={contactHref}>
+            <Link className="secondary-button" href={contactHref} prefetch={false}>
               Request alumni verification
             </Link>
           </div>
@@ -60,7 +60,7 @@ export default function AlumniAccessPage() {
               Use your invitation code to claim the profile. Your member ID
               remains fixed for alumni access and public directory display.
             </p>
-            <Link className="ghost-button mt-4 inline-flex" href="/register">
+            <Link className="ghost-button mt-4 inline-flex" href="/register" prefetch={false}>
               Claim profile
             </Link>
           </article>

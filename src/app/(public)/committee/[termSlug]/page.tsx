@@ -7,6 +7,8 @@ import type { PublicCommitteeAssignment } from "@/lib/committee/public-contracts
 import { getPublicCommitteeTermByIdentifier } from "@/lib/committee/public";
 import { groupCommitteeAssignmentsByPosition } from "@/lib/committee-utils";
 
+export const revalidate = 300;
+
 function formatDate(value: string | null) {
   if (!value) {
     return "Present";

@@ -4,10 +4,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const cacheMocks = vi.hoisted(() => ({
   revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({
   revalidatePath: cacheMocks.revalidatePath,
+  revalidateTag: cacheMocks.revalidateTag,
 }));
 
 import { revalidatePublicCommitteeProjection } from "./revalidation";
@@ -29,12 +31,17 @@ function sourceSection(source: string, start: string, end?: string) {
 describe("public committee projection revalidation", () => {
   beforeEach(() => {
     cacheMocks.revalidatePath.mockClear();
+    cacheMocks.revalidateTag.mockClear();
   });
 
   it("invalidates the public committee and member route families", () => {
     revalidatePublicCommitteeProjection();
 
+    expect(cacheMocks.revalidateTag.mock.calls).toEqual([
+      ["public-committee", "max"],
+    ]);
     expect(cacheMocks.revalidatePath.mock.calls).toEqual([
+      ["/about"],
       ["/committee"],
       ["/committee/[termSlug]", "page"],
       ["/members"],

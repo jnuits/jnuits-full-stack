@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { getPublishedDevelopers } from "@/lib/content/public-content";
 
+export const revalidate = 3600;
+
 export default async function DevelopersPage() {
   const developers = await getPublishedDevelopers();
   const lead =

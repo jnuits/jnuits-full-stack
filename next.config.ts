@@ -1,12 +1,20 @@
-import { withSentryConfig } from "@sentry/nextjs";
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
-import { buildSecurityHeaders } from "./src/lib/security/http-headers";
+import {
+  buildPublicContentSecurityPolicy,
+  buildSecurityHeaders,
+} from "./src/lib/security/http-headers";
 
 const sentryRelease =
   process.env.SENTRY_RELEASE ?? process.env.VERCEL_GIT_COMMIT_SHA;
+const verifiedReleaseSha =
+  sentryRelease && /^[a-f0-9]{40}$/i.test(sentryRelease)
+    ? sentryRelease
+    : undefined;
 
 const nextConfig: NextConfig = {
   experimental: {
+    globalNotFound: true,
     serverActions: {
       // A CSV import is capped at 2 MB in the action. Leave room for multipart form overhead.
       bodySizeLimit: "3mb",
@@ -18,10 +26,30 @@ const nextConfig: NextConfig = {
       }
     : {},
   async headers() {
+    const baseHeaders = [
+      ...buildSecurityHeaders(),
+      ...(verifiedReleaseSha
+        ? [{ key: "X-JnUITS-Release", value: verifiedReleaseSha }]
+        : []),
+    ];
+
     return [
       {
-        headers: buildSecurityHeaders(),
+        headers: baseHeaders,
         source: "/:path*",
+      },
+      {
+        // Public static/ISR routes receive a strong static CSP at the CDN edge.
+        // Auth, portal, and admin routes are excluded here and receive strict
+        // per-request nonced CSP from src/proxy.ts.
+        source:
+          "/((?!admin(?:/|$)|portal(?:/|$)|profile(?:/|$)|login$|register$|forgot-password$|reset-password$|verify-email$|auth(?:/|$)|api(?:/|$)|_next(?:/|$)|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$|manifest\\.webmanifest$|logo\\.svg$|images/).*)",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: buildPublicContentSecurityPolicy(),
+          },
+        ],
       },
     ];
   },
@@ -60,6 +88,5 @@ export default withSentryConfig(nextConfig, {
   org: process.env.SENTRY_ORG,
   project: process.env.SENTRY_PROJECT,
   widenClientFileUpload: Boolean(process.env.SENTRY_AUTH_TOKEN),
-  tunnelRoute: "/monitoring",
   silent: !process.env.CI,
 });

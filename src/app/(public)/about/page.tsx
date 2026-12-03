@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import {
-  getPublicCommitteeDirectory,
+  getPublicCommitteeTimelineTerms,
   type PublicCommitteeTerm,
 } from "@/lib/committee/public";
 import {
@@ -14,7 +14,7 @@ import { asFlexibleClient } from "@/lib/supabase/flexible";
 import { createPublicClient } from "@/lib/supabase/public";
 import { transformCloudinaryImageUrl } from "@/lib/cloudinary/urls";
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 function toCloudinaryOptimizedSrc(src: string) {
   return transformCloudinaryImageUrl(src, "f_auto,q_auto,w_1200");
@@ -651,7 +651,7 @@ function renderTimelineTitle(item: TimelineMilestoneItem): ReactNode {
 
 async function getAboutCommitteeTerms(): Promise<PublicCommitteeTerm[]> {
   try {
-    return (await getPublicCommitteeDirectory()).terms;
+    return await getPublicCommitteeTimelineTerms();
   } catch (error) {
     unstable_rethrow(error);
     console.error("About committee timeline unavailable:", error);

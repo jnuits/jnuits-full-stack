@@ -158,7 +158,7 @@ export default async function BlogsPage({
                 {isFirstPage ? "More from the community" : `All articles (Page ${archive.page} of ${archive.totalPages})`}
               </h2>
             </div>
-            <Link className="ghost-button" href="/portal/login?next=/portal/blogs">
+            <Link className="ghost-button" href="/portal/login?next=/portal/blogs" prefetch={false}>
               Draft in portal
             </Link>
           </div>
@@ -173,7 +173,7 @@ export default async function BlogsPage({
           <p className="section-divider">Latest articles</p>
           <h2>Only one article is published right now</h2>
           <p>More reviewed posts will appear here as the editorial lane grows.</p>
-          <Link className="ghost-button" href="/portal/login?next=/portal/blogs">
+          <Link className="ghost-button" href="/portal/login?next=/portal/blogs" prefetch={false}>
             Members can submit drafts from the portal
           </Link>
         </section>
@@ -190,6 +190,7 @@ export default async function BlogsPage({
               category: selectedCategory,
               page: Math.max(1, archive.page - 1),
             })}
+            prefetch={false}
           >
             Previous
           </Link>
@@ -204,6 +205,7 @@ export default async function BlogsPage({
                 page: pageNumber,
               })}
               key={pageNumber}
+              prefetch={false}
             >
               {pageNumber}
             </Link>
@@ -219,6 +221,7 @@ export default async function BlogsPage({
               category: selectedCategory,
               page: Math.min(archive.totalPages, archive.page + 1),
             })}
+            prefetch={false}
           >
             Next
           </Link>

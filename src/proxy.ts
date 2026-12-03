@@ -38,8 +38,52 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
+// Scope Proxy strictly to auth, portal, and admin routes that require session
+// refresh, RBAC/MFA gates, and per-request nonced strict-dynamic CSP.
+// Public pages, static assets, APIs, and 404s bypass Proxy completely so Vercel
+// Fluid middleware CPU stays near zero and public pages serve from CDN/ISR.
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|images/).*)",
+    "/admin",
+    "/admin/:path*",
+    "/portal",
+    "/portal/:path*",
+    "/profile",
+    "/profile/:path*",
+    {
+      source: "/login",
+      missing: [
+        { type: "header", key: "next-router-prefetch" },
+        { type: "header", key: "purpose", value: "prefetch" },
+      ],
+    },
+    {
+      source: "/register",
+      missing: [
+        { type: "header", key: "next-router-prefetch" },
+        { type: "header", key: "purpose", value: "prefetch" },
+      ],
+    },
+    {
+      source: "/forgot-password",
+      missing: [
+        { type: "header", key: "next-router-prefetch" },
+        { type: "header", key: "purpose", value: "prefetch" },
+      ],
+    },
+    {
+      source: "/reset-password",
+      missing: [
+        { type: "header", key: "next-router-prefetch" },
+        { type: "header", key: "purpose", value: "prefetch" },
+      ],
+    },
+    {
+      source: "/verify-email",
+      missing: [
+        { type: "header", key: "next-router-prefetch" },
+        { type: "header", key: "purpose", value: "prefetch" },
+      ],
+    },
   ],
 };

@@ -490,6 +490,7 @@ export default async function EventsPage({
               query,
               view: archive.view,
             })}
+            prefetch={false}
           >
             Previous
           </Link>
@@ -504,6 +505,7 @@ export default async function EventsPage({
                 view: archive.view,
               })}
               key={pageNumber}
+              prefetch={false}
             >
               {pageNumber}
             </Link>
@@ -517,6 +519,7 @@ export default async function EventsPage({
               query,
               view: archive.view,
             })}
+            prefetch={false}
           >
             Next
           </Link>

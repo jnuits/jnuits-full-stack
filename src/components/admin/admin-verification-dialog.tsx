@@ -12,7 +12,10 @@ export function AdminVerificationDialog({ intent, onVerified, onCancel }: {
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const mounted = useRef(false); const locked = useRef(false);
-  const verifiedCallback = useRef(onVerified); verifiedCallback.current = onVerified;
+  const verifiedCallback = useRef(onVerified);
+  useEffect(() => {
+    verifiedCallback.current = onVerified;
+  }, [onVerified]);
   const [phase, setPhase] = useState<"loading" | "choice" | "email" | "totp" | "password" | "setup">("loading");
   const [pending, setPending] = useState(false); const [error, setError] = useState("");
   const [emailAllowed, setEmailAllowed] = useState(false);
@@ -40,7 +43,9 @@ export function AdminVerificationDialog({ intent, onVerified, onCancel }: {
     mounted.current = true;
     const element = dialog.current; const previous = document.activeElement as HTMLElement | null;
     if (element?.showModal) element.showModal(); else element?.setAttribute("open", "");
-    void prepare();
+    void Promise.resolve().then(() => {
+      if (mounted.current) void prepare();
+    });
     return () => { mounted.current = false; if (element?.open && element.close) element.close(); previous?.focus(); };
     // The parent keys this dialog by one immutable captured intent.
     // eslint-disable-next-line react-hooks/exhaustive-deps

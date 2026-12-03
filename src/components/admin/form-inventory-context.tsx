@@ -85,7 +85,13 @@ export function FormInventoryProvider({
   }, []);
 
   useEffect(() => {
-    void refresh();
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) void refresh();
+    });
+    return () => {
+      active = false;
+    };
   }, [refresh]);
 
   const value = useMemo(

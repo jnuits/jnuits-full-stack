@@ -76,9 +76,18 @@ export function RetentionWorkspace() {
   }, []);
 
   useEffect(() => {
-    void load().catch((error: unknown) =>
-      setMessage(error instanceof Error ? error.message : "Retention jobs could not be loaded.")
-    );
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (!active) return;
+      void load().catch((error: unknown) => {
+        if (active) {
+          setMessage(error instanceof Error ? error.message : "Retention jobs could not be loaded.");
+        }
+      });
+    });
+    return () => {
+      active = false;
+    };
   }, [load]);
 
   async function runAction(

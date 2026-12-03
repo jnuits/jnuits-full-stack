@@ -3,6 +3,7 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import { requireAdminPermission } from "@/lib/auth/session";
 import { asFlexibleClient } from "@/lib/supabase/flexible";
+import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 
 export type ContactSettings = {
@@ -310,7 +311,9 @@ function rowsToSettings(rows: ContactSettingRow[]): ContactSettings {
 
 export async function getContactSettingRows(options?: { includePrivate?: boolean }) {
   try {
-    const supabase = asFlexibleClient(await createClient());
+    const supabase = asFlexibleClient(
+      options?.includePrivate ? await createClient() : createPublicClient(),
+    );
     let query = supabase
       .from("contact_settings" as string)
       .select(

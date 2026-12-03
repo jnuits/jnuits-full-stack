@@ -1,4 +1,11 @@
-import type { Breadcrumb, ErrorEvent, Event, SpanJSON, TransactionEvent } from "@sentry/core";
+import type {
+  Breadcrumb,
+  ErrorEvent,
+  Event,
+  SpanJSON,
+  StreamedSpanJSON,
+  TransactionEvent,
+} from "@sentry/core";
 
 const REDACTED = "[REDACTED]";
 const REDACTED_EMAIL = "[REDACTED_EMAIL]";
@@ -55,7 +62,7 @@ function scrubStoredBreadcrumb(breadcrumb: Breadcrumb) { const scrubbed = scrubV
 function scrubRequest(value: unknown) { const request = isRecord(value) ? value : null; if (!request) return undefined; const sanitized: MutableRecord = {}; if (typeof request.method === "string") sanitized.method = request.method; if (typeof request.url === "string") sanitized.url = stripUrlDetails(request.url); return sanitized; }
 function scrubUser(value: unknown) { const user = isRecord(value) ? value : null; return user && typeof user.id === "string" ? { id: user.id } : undefined; }
 export function scrubSentryBreadcrumb(breadcrumb: Breadcrumb): Breadcrumb | null { return PRIVATE_BREADCRUMB_CATEGORIES.has(breadcrumb.category || "") ? null : scrubStoredBreadcrumb(breadcrumb); }
-export function scrubSentrySpan<T extends SpanJSON>(span: T): T { return scrubValue(span) as T; }
+export function scrubSentrySpan<T extends SpanJSON | StreamedSpanJSON>(span: T): T { return scrubValue(span) as T; }
 export function scrubSentryEvent<T extends Event>(event: T): T | null {
   const scrubbed = cloneEvent(event); if (!scrubbed) return null;
   scrubbed.request = scrubRequest(scrubbed.request); scrubbed.user = scrubUser(scrubbed.user);
@@ -71,7 +78,7 @@ export function getSentryPrivacyOptions() {
   return {
     beforeBreadcrumb: scrubSentryBreadcrumb,
     beforeSend: (event: ErrorEvent) => scrubSentryEvent(event),
-    beforeSendSpan: (span: SpanJSON) => scrubSentrySpan(span),
+    beforeSendSpan: (span: StreamedSpanJSON) => scrubSentrySpan(span),
     beforeSendTransaction: (event: TransactionEvent) => scrubSentryEvent(event),
     dataCollection: { cookies: false, frameContextLines: 0, genAI: { inputs: false, outputs: false }, httpBodies: [], httpHeaders: { request: false, response: false }, queryParams: false, stackFrameVariables: false, userInfo: false },
     enableLogs: false,

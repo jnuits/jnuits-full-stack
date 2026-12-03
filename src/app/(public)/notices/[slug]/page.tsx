@@ -22,7 +22,7 @@ import { NoticeMarkdown } from "@/components/notices/notice-markdown";
 import { NoticePermalinkCopy } from "@/components/notices/notice-permalink-copy";
 import { NoticeShareActions } from "@/components/notices/notice-share-actions";
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,

@@ -6,11 +6,13 @@ const mocks = vi.hoisted(() => ({
   positionInsert: vi.fn(),
   requireAdminPermission: vi.fn(),
   revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
   setAdminFlash: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({
   revalidatePath: (...args: unknown[]) => mocks.revalidatePath(...args),
+  revalidateTag: (...args: unknown[]) => mocks.revalidateTag(...args),
 }));
 
 vi.mock("next/navigation", () => ({

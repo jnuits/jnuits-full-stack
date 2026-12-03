@@ -27,6 +27,7 @@ export function SiteBrand({
       aria-label={`Go to ${brandProfile.fullName} home`}
       className="inline-flex"
       href={href}
+      prefetch={false}
     >
       <div
         className="brand-lockup"

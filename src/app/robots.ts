@@ -5,6 +5,23 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
+      disallow: [
+        "/admin",
+        "/admin/",
+        "/portal",
+        "/portal/",
+        "/profile",
+        "/profile/",
+        "/api/",
+        "/auth/",
+        "/login",
+        "/register",
+        "/forgot-password",
+        "/reset-password",
+        "/verify-email",
+        "/monitoring",
+        "/*?*",
+      ],
     },
     sitemap: "https://jnuits.org.bd/sitemap.xml",
   };

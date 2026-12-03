@@ -316,6 +316,7 @@ export default async function NoticesPage({
                 page: Math.max(1, notices.page - 1),
                 query,
               })}
+              prefetch={false}
             >
               Previous
             </Link>
@@ -331,6 +332,7 @@ export default async function NoticesPage({
                   query,
                 })}
                 key={pageNumber}
+                prefetch={false}
               >
                 {pageNumber}
               </Link>
@@ -347,6 +349,7 @@ export default async function NoticesPage({
                 page: Math.min(notices.totalPages, notices.page + 1),
                 query,
               })}
+              prefetch={false}
             >
               Next
             </Link>

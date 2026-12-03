@@ -6,6 +6,8 @@ import { GalleryDescriptionToggle } from "@/components/gallery/gallery-descripti
 import { GalleryLoadMore } from "@/components/gallery/gallery-load-more";
 import { getGalleryAlbumBySlug } from "@/lib/content/gallery";
 
+export const revalidate = 300;
+
 function toLabel(value: string) {
   return value
     .split("-")

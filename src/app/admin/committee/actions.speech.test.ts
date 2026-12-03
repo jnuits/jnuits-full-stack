@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ permission: vi.fn(), client: vi.fn(), save: vi.fn(), audit: vi.fn(), flash: vi.fn(), revalidate: vi.fn(), roleCode: "president" }));
-vi.mock("next/cache", () => ({ revalidatePath: (...args: unknown[]) => mocks.revalidate(...args) }));
+const mocks = vi.hoisted(() => ({ permission: vi.fn(), client: vi.fn(), save: vi.fn(), audit: vi.fn(), flash: vi.fn(), revalidate: vi.fn(), revalidateTag: vi.fn(), roleCode: "president" }));
+vi.mock("next/cache", () => ({ revalidatePath: (...args: unknown[]) => mocks.revalidate(...args), revalidateTag: (...args: unknown[]) => mocks.revalidateTag(...args) }));
 vi.mock("next/navigation", () => ({ redirect: (url: string) => { throw new Error("redirect:" + url); } }));
 vi.mock("@/lib/admin/flash", () => ({ setAdminFlash: (...args: unknown[]) => mocks.flash(...args) }));
 vi.mock("@/lib/auth/session", () => ({ requireAdminPermission: (...args: unknown[]) => mocks.permission(...args) }));

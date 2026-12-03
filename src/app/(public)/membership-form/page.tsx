@@ -59,7 +59,7 @@ export default function MembershipFormPage() {
             <article className="route-tile">
               <h3>Already invited?</h3>
               <p>Use your invitation code to claim your member profile and access the portal.</p>
-              <Link href="/register" className="secondary-button mt-4 inline-flex">
+              <Link href="/register" className="secondary-button mt-4 inline-flex" prefetch={false}>
                 Claim profile
               </Link>
             </article>
@@ -72,6 +72,7 @@ export default function MembershipFormPage() {
               <Link
                 href={membershipContactHref}
                 className="secondary-button mt-4 inline-flex"
+                prefetch={false}
               >
                 Contact JnUITS
               </Link>
@@ -87,10 +88,10 @@ export default function MembershipFormPage() {
               dashboard, update your details, and view your membership history.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
-              <Link href="/portal/login" className="secondary-button">
+              <Link href="/portal/login" className="secondary-button" prefetch={false}>
                 Sign in
               </Link>
-              <Link href="/register" className="ghost-button">
+              <Link href="/register" className="ghost-button" prefetch={false}>
                 Claim profile
               </Link>
             </div>

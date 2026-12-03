@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import {
   ArrowRight,
   Award,
@@ -21,6 +21,9 @@ import type { ContactSettings } from "@/lib/contact-settings";
 import { getContactSettings } from "@/lib/contact-settings";
 
 import { ContactFormCard } from "./contact-form-card";
+import { ContactFormWithParams } from "./contact-form-with-params";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Contact — JnU IT Society",
@@ -345,6 +348,7 @@ function OfficialContact({ googleBusinessHref, settings, socialLinks }: Official
               <Link
                 key={href}
                 href={href}
+                prefetch={false}
                 className="group flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 <Icon
@@ -455,28 +459,11 @@ function LocationMapCard() {
   );
 }
 
-export default async function ContactPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default async function ContactPage() {
   const [contactContent, contactSettings] = await Promise.all([
     getContactContent(),
     getContactSettings(),
   ]);
-  const resolvedSearchParams = await searchParams;
-  const message =
-    typeof resolvedSearchParams.message === "string" ? resolvedSearchParams.message : null;
-  const error =
-    typeof resolvedSearchParams.error === "string" ? resolvedSearchParams.error : null;
-  const categoryParam =
-    typeof resolvedSearchParams.category === "string" ? resolvedSearchParams.category : null;
-  const defaultCategory =
-    categoryParam && inquiryCategories.some((category) => category.value === categoryParam)
-      ? categoryParam
-      : "general";
-  const defaultSubject =
-    typeof resolvedSearchParams.subject === "string" ? resolvedSearchParams.subject : "";
 
   return (
     <div className="contact-public-page shell py-12">
@@ -485,13 +472,19 @@ export default async function ContactPage({
       <section className="pb-16 pt-12" aria-label="Contact details and form">
         <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2 xl:items-stretch">
           <div className="order-2 xl:order-1 xl:h-full">
-            <ContactFormCard
-              defaultCategory={defaultCategory}
-              defaultSubject={defaultSubject}
-              error={error}
-              inquiryCategories={inquiryCategories}
-              message={message}
-            />
+            <Suspense
+              fallback={
+                <ContactFormCard
+                  defaultCategory="general"
+                  defaultSubject=""
+                  error={null}
+                  inquiryCategories={inquiryCategories}
+                  message={null}
+                />
+              }
+            >
+              <ContactFormWithParams inquiryCategories={inquiryCategories} />
+            </Suspense>
           </div>
 
           <OfficialContact

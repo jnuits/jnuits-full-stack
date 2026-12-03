@@ -3,19 +3,7 @@ export type SecurityHeader = {
   value: string;
 };
 
-export function buildContentSecurityPolicy({
-  nonce,
-  allowUnsafeEval = process.env.NODE_ENV !== "production",
-}: { nonce: string; allowUnsafeEval?: boolean }) {
-  if (!/^[A-Za-z0-9+/_-]+={0,2}$/.test(nonce)) throw new Error("Invalid CSP nonce.");
-  const scriptSrc = [
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
-    allowUnsafeEval ? "'unsafe-eval'" : "",
-    "https://challenges.cloudflare.com",
-  ]
-    .filter(Boolean)
-    .join(" ");
-
+function buildSharedContentSecurityPolicyDirectives(scriptSrc: string) {
   return [
     "default-src 'self'",
     "base-uri 'self'",
@@ -30,6 +18,41 @@ export function buildContentSecurityPolicy({
     "frame-src 'self' https://challenges.cloudflare.com https://www.google.com",
     "form-action 'self'",
   ].join("; ");
+}
+
+export function buildContentSecurityPolicy({
+  nonce,
+  allowUnsafeEval = process.env.NODE_ENV !== "production",
+}: { nonce: string; allowUnsafeEval?: boolean }) {
+  if (!/^[A-Za-z0-9+/_-]+={0,2}$/.test(nonce)) throw new Error("Invalid CSP nonce.");
+  const scriptSrc = [
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    allowUnsafeEval ? "'unsafe-eval'" : "",
+    "https://challenges.cloudflare.com",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return buildSharedContentSecurityPolicyDirectives(scriptSrc);
+}
+
+/**
+ * Static/ISR public document CSP without per-request nonces so public pages can
+ * be cached at Vercel/Cloudflare CDN edges with zero middleware/function CPU.
+ * Authenticated, portal, admin, and auth routes keep strict per-request nonces.
+ */
+export function buildPublicContentSecurityPolicy({
+  allowUnsafeEval = process.env.NODE_ENV !== "production",
+}: { allowUnsafeEval?: boolean } = {}) {
+  const scriptSrc = [
+    "script-src 'self' 'unsafe-inline'",
+    allowUnsafeEval ? "'unsafe-eval'" : "",
+    "https://challenges.cloudflare.com",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return buildSharedContentSecurityPolicyDirectives(scriptSrc);
 }
 
 export function buildSecurityHeaders({

@@ -65,6 +65,10 @@ jobs:
         run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Build
+        env:
+          JNUITS_PUBLIC_BROWSER_FIXTURES: "1"
+          JNUITS_CONTENT_BROWSER_FIXTURES: "1"
+          NODE_OPTIONS: --import=./e2e/fixtures/public-database.mjs
         run: npm run build
 
       - name: Run browser matrix
