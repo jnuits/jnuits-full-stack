@@ -143,18 +143,26 @@ async function runVerification() {
   console.log(`Target URL:   ${BASE_URL}`);
   console.log(`Build Mode:   ${buildMode}\n`);
 
-  // Probe server reachable & CSP
+  // Probe server reachable & dual-tier CSP (public static CSP + auth strict nonced CSP)
   console.log("Probing target server...");
   const serverProbe = await probeServer(BASE_URL);
   if (!serverProbe.reachable) {
     console.error(`FATAL: Target server at ${BASE_URL} is unreachable: ${serverProbe.error}`);
     process.exit(1);
   }
-  console.log(`  ✔ Server responded with HTTP ${serverProbe.status}`);
-  console.log(`  ✔ Server CSP has nonce: ${serverProbe.hasNonce}, strict-dynamic: ${serverProbe.hasStrictDynamic}\n`);
+  const authProbe = await probeServer(new URL("/portal/login", BASE_URL).href);
+  if (!authProbe.reachable) {
+    console.error(`FATAL: Auth route at ${BASE_URL}/portal/login is unreachable: ${authProbe.error}`);
+    process.exit(1);
+  }
+  console.log(`  ✔ Public route responded with HTTP ${serverProbe.status} (CSP present: ${Boolean(serverProbe.cspHeader)})`);
+  console.log(`  ✔ Auth route responded with HTTP ${authProbe.status} (nonce: ${authProbe.hasNonce}, strict-dynamic: ${authProbe.hasStrictDynamic})\n`);
 
-  if (serverProbe.status !== 200 || !serverProbe.hasNonce || !serverProbe.hasStrictDynamic) {
-    throw new Error("Target must serve HTTP 200 with a nonce and strict-dynamic CSP.");
+  if (serverProbe.status !== 200 || !serverProbe.cspHeader || serverProbe.cspHeader.includes("'unsafe-eval'")) {
+    throw new Error("Public route must serve HTTP 200 with a production CSP omitting unsafe-eval.");
+  }
+  if (authProbe.status !== 200 || !authProbe.hasNonce || !authProbe.hasStrictDynamic) {
+    throw new Error("Auth route must serve HTTP 200 with a nonce and strict-dynamic CSP.");
   }
 
   // Probe browser engines
