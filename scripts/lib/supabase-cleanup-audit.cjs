@@ -1,7 +1,6 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { spawnSync } = require("child_process");
 const {
   buildSpawnInvocation,
   buildSupabaseCliEnv,
@@ -9,6 +8,7 @@ const {
   getLocalMigrationFiles,
   loadDotEnvLocal,
   resolveSpawnCommand,
+  spawnTrustedSupabaseCli,
 } = require("./migration-parity.cjs");
 
 const RESULT_PREFIX = "__JNUITS_SUPABASE_CLEANUP_AUDIT__";
@@ -294,7 +294,6 @@ function parseAuditOutput(stdout) {
 }
 
 function runSupabaseAuditQuery({ cwd = process.cwd(), env = process.env, runner, sql } = {}) {
-  const run = runner || ((command, args, options) => spawnSync(command, args, options));
   const cli = parseCliCommand(env.SUPABASE_CLI_COMMAND);
   const sqlPath = path.join(os.tmpdir(), `jnuits-supabase-cleanup-audit-${process.pid}-${Date.now()}.sql`);
 
@@ -304,16 +303,15 @@ function runSupabaseAuditQuery({ cwd = process.cwd(), env = process.env, runner,
     const command = resolveSpawnCommand(cli.command);
     const args = [...cli.argsPrefix, "db", "query", "--linked", "--file", sqlPath];
     const invocation = buildSpawnInvocation(command, args);
-    const result = run(
-      invocation.command,
-      invocation.args,
-      {
-        cwd,
-        encoding: "utf8",
-        env: buildSupabaseCliEnv(env),
-        maxBuffer: 10 * 1024 * 1024,
-      }
-    );
+    const spawnOptions = {
+      cwd,
+      encoding: "utf8",
+      env: buildSupabaseCliEnv(env),
+      maxBuffer: 10 * 1024 * 1024,
+    };
+    const result = runner
+      ? runner(invocation.command, invocation.args, spawnOptions)
+      : spawnTrustedSupabaseCli(invocation, spawnOptions);
 
     if (result.error?.code === "ENOENT") {
       throw new Error(

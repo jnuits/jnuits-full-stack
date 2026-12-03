@@ -216,38 +216,65 @@ function resolveSpawnCommand(command, platform = process.platform) {
   return command;
 }
 
+const WINDOWS_CMD_METACHAR_PATTERN = /[&|<>^%!;\r\n]/;
+
 function buildSpawnInvocation(command, args, platform = process.platform) {
   if (platform === "win32" && [".bat", ".cmd"].includes(path.extname(command).toLowerCase())) {
+    const tokens = [command, ...args];
+    if (tokens.some((token) => WINDOWS_CMD_METACHAR_PATTERN.test(String(token)))) {
+      throw new Error("Refusing to pass shell metacharacters to Windows cmd.exe shim.");
+    }
     return {
-      args: ["/d", "/c", [command, ...args].join(" ")],
+      args: ["/d", "/c", tokens.join(" ")],
       command: "cmd.exe",
     };
   }
 
   return { args, command };
 }
-function runSupabaseMigrationList({ cwd = process.cwd(), env = process.env, runner } = {}) {
-  const run =
-    runner ??
-    ((command, args, options) =>
-      spawnSync(command, args, {
-        ...options,
-        encoding: "utf8",
-      }));
 
+function spawnTrustedSupabaseCli(invocation, options) {
+  const spawnOptions = {
+    ...options,
+    encoding: "utf8",
+  };
+
+  switch (invocation.command) {
+    case "cmd.exe":
+      return spawnSync("cmd.exe", invocation.args, spawnOptions);
+    case "supabase":
+      return spawnSync("supabase", invocation.args, spawnOptions);
+    case "supabase.cmd":
+      return spawnSync("supabase.cmd", invocation.args, spawnOptions);
+    case "npx":
+      return spawnSync("npx", invocation.args, spawnOptions);
+    case "npx.cmd":
+      return spawnSync("npx.cmd", invocation.args, spawnOptions);
+    case "npm":
+      return spawnSync("npm", invocation.args, spawnOptions);
+    case "npm.cmd":
+      return spawnSync("npm.cmd", invocation.args, spawnOptions);
+    default:
+      throw new Error(
+        `Untrusted SUPABASE_CLI_COMMAND executable "${invocation.command}". ` +
+          'Allowed executables: "supabase", "npx", or "npm".'
+      );
+  }
+}
+
+function runSupabaseMigrationList({ cwd = process.cwd(), env = process.env, runner } = {}) {
   const cli = parseCliCommand(env.SUPABASE_CLI_COMMAND);
   const cliCommand = resolveSpawnCommand(cli.command);
   const cliArgs = [...cli.argsPrefix, "migration", "list", "--linked", "--output", "json"];
   const invocation = buildSpawnInvocation(cliCommand, cliArgs);
-  const result = run(
-    invocation.command,
-    invocation.args,
-    {
-      cwd,
-      env: buildSupabaseCliEnv(env),
-      encoding: "utf8",
-    }
-  );
+  const spawnOptions = {
+    cwd,
+    env: buildSupabaseCliEnv(env),
+    encoding: "utf8",
+  };
+  const result = runner
+    ? runner(invocation.command, invocation.args, spawnOptions)
+    : spawnTrustedSupabaseCli(invocation, spawnOptions);
 
   if (result.error?.code === "ENOENT") {
     throw new Error(
@@ -376,4 +403,5 @@ module.exports = {
   resolveSpawnCommand,
   runMigrationParityCheck,
   runSupabaseMigrationList,
+  spawnTrustedSupabaseCli,
 };

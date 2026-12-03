@@ -1,12 +1,12 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { spawnSync } = require("child_process");
 const {
   buildSpawnInvocation,
   buildSupabaseCliEnv,
   loadDotEnvLocal,
   resolveSpawnCommand,
+  spawnTrustedSupabaseCli,
 } = require("./migration-parity.cjs");
 
 const TARGET_MIGRATION_VERSION = "20260630191141";
@@ -110,7 +110,6 @@ function parseVerificationOutput(stdout) {
 }
 
 function runSupabaseDbQuery({ cwd = process.cwd(), env = process.env, platform = process.platform, runner, sql } = {}) {
-  const run = runner || ((command, args, options) => spawnSync(command, args, options));
   const cli = parseCliCommand(env.SUPABASE_CLI_COMMAND);
   const sqlPath = path.join(
     os.tmpdir(),
@@ -123,11 +122,14 @@ function runSupabaseDbQuery({ cwd = process.cwd(), env = process.env, platform =
     const cliCommand = resolveSpawnCommand(cli.command, platform);
     const cliArgs = [...cli.argsPrefix, "db", "query", "--linked", "--file", sqlPath];
     const invocation = buildSpawnInvocation(cliCommand, cliArgs, platform);
-    const result = run(invocation.command, invocation.args, {
+    const spawnOptions = {
       cwd,
       encoding: "utf8",
       env: buildSupabaseCliEnv(env),
-    });
+    };
+    const result = runner
+      ? runner(invocation.command, invocation.args, spawnOptions)
+      : spawnTrustedSupabaseCli(invocation, spawnOptions);
 
     if (result.error?.code === "ENOENT") {
       throw new Error(

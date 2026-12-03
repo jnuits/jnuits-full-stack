@@ -20,6 +20,25 @@ describe("EventMarkdown", () => {
     expect(html).not.toContain("data:text/html");
   });
 
+  it("preserves safe HTML structure, links, images, and entities without dangerouslySetInnerHTML", () => {
+    const html = renderToStaticMarkup(
+      <EventMarkdown
+        format="html"
+        source={`<h3>Agenda &amp; Notes</h3><ul><li><strong>Session 1</strong><br/><a href="https://jnuits.org.bd/events" title="Events">Events</a></li></ul><hr/><img src="https://res.cloudinary.com/demo/image/upload/v1/banner.jpg" alt="Banner" width="600" height="300" />`}
+      />
+    );
+
+    expect(html).toContain("<h3>Agenda &amp; Notes</h3>");
+    expect(html).toContain("<strong>Session 1</strong>");
+    expect(html).toContain("<br/>");
+    expect(html).toContain("<hr/>");
+    expect(html).toContain('href="https://jnuits.org.bd/events"');
+    expect(html).toContain('rel="noreferrer"');
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain('src="https://res.cloudinary.com/demo/image/upload/v1/banner.jpg"');
+    expect(html).toContain('alt="Banner"');
+  });
+
   it("keeps markdown links readable and external links safe", () => {
     const html = renderToStaticMarkup(
       <EventMarkdown source="[https://docs.google.com](https://docs.google.com)" />
