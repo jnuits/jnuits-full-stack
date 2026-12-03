@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { brandProfile } from "@/lib/branding";
 import type { Json } from "@/lib/db/types";
@@ -348,28 +349,37 @@ export const getContactContent = cache(async () => {
   } satisfies ContactContent;
 });
 
-export const getFooterContent = cache(async () => {
-  const supabase = createPublicClient();
-  const { data } = await supabase
-    .from("content_pages")
-    .select("slug, title, summary, body")
-    .eq("slug", "footer")
-    .eq("status", "published")
-    .maybeSingle();
+const loadCachedFooterContent = unstable_cache(
+  async (): Promise<FooterContent> => {
+    const supabase = createPublicClient();
+    const { data } = await supabase
+      .from("content_pages")
+      .select("slug, title, summary, body")
+      .eq("slug", "footer")
+      .eq("status", "published")
+      .maybeSingle();
 
-  if (!data) {
-    return fallbackFooterContent;
+    if (!data) {
+      return fallbackFooterContent;
+    }
+
+    const body = asObject(data.body);
+
+    return {
+      email: asString(body?.email, fallbackFooterContent.email),
+      location: asString(body?.location, fallbackFooterContent.location),
+      phone: asString(body?.phone, fallbackFooterContent.phone),
+      subtitle: asString(body?.subtitle, fallbackFooterContent.subtitle),
+      summary: data.summary || fallbackFooterContent.summary,
+      title: data.title || fallbackFooterContent.title,
+      university: asString(body?.university, fallbackFooterContent.university),
+    } satisfies FooterContent;
+  },
+  ["site-footer-content"],
+  {
+    revalidate: 3600,
+    tags: ["site-footer"],
   }
+);
 
-  const body = asObject(data.body);
-
-  return {
-    email: asString(body?.email, fallbackFooterContent.email),
-    location: asString(body?.location, fallbackFooterContent.location),
-    phone: asString(body?.phone, fallbackFooterContent.phone),
-    subtitle: asString(body?.subtitle, fallbackFooterContent.subtitle),
-    summary: data.summary || fallbackFooterContent.summary,
-    title: data.title || fallbackFooterContent.title,
-    university: asString(body?.university, fallbackFooterContent.university),
-  } satisfies FooterContent;
-});
+export const getFooterContent = cache(async () => loadCachedFooterContent());

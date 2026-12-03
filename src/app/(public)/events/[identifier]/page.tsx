@@ -27,6 +27,8 @@ import { loadPublishedFormByVersionId } from "@/lib/forms/repository";
 import { getAppBaseUrl } from "@/lib/env";
 import { getAuthCaptchaUiConfig } from "@/lib/security/captcha";
 
+export const revalidate = 300;
+
 type PageParams = {
   identifier: string;
 };

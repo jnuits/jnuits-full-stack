@@ -102,7 +102,7 @@ export function MemberDirectoryPagination({
       {totalPages > 1 ? (
         <div className="flex flex-wrap items-center justify-center gap-2">
           {currentPage > 1 ? (
-            <Link className="member-page-pill" href={hrefForPage(currentPage - 1)}>
+            <Link className="member-page-pill" href={hrefForPage(currentPage - 1)} prefetch={false}>
               ← Previous
             </Link>
           ) : (
@@ -119,6 +119,7 @@ export function MemberDirectoryPagination({
                 data-active={page === currentPage ? "true" : "false"}
                 href={hrefForPage(page)}
                 key={page}
+                prefetch={false}
               >
                 {page}
               </Link>
@@ -133,7 +134,7 @@ export function MemberDirectoryPagination({
           )}
 
           {currentPage < totalPages ? (
-            <Link className="member-page-pill" href={hrefForPage(currentPage + 1)}>
+            <Link className="member-page-pill" href={hrefForPage(currentPage + 1)} prefetch={false}>
               Next →
             </Link>
           ) : (

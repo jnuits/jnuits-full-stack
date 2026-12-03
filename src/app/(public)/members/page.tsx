@@ -117,12 +117,14 @@ export default async function MembersPage({
             <Link
               className="primary-button"
               href="/portal/profile/edit"
+              prefetch={false}
             >
               Verify in member portal
             </Link>
             <Link
               className="secondary-button"
               href="/membership-form"
+              prefetch={false}
             >
               Membership onboarding
             </Link>

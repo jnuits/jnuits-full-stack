@@ -90,20 +90,22 @@ describe("public committee server data access", () => {
     expect(termLoader).toContain('.order("id", { ascending: true })');
   });
 
-  it("defers privileged committee reads until a real request exists", () => {
+  it("caches public committee reads with tagged ISR instead of forcing per-request dynamic rendering", () => {
     const source = readFileSync(
       fileURLToPath(new URL("./public.ts", import.meta.url)),
       "utf8"
     );
-    const directoryLoader = source.slice(
-      source.indexOf("export const getPublicCommitteeDirectory"),
-      source.indexOf("function matchCommitteeAlias")
+    const revalidationSource = readFileSync(
+      fileURLToPath(new URL("./revalidation.ts", import.meta.url)),
+      "utf8"
     );
 
-    expect(source).toContain('import { connection } from "next/server";');
-    expect(directoryLoader).toContain("await connection();");
-    expect(directoryLoader.indexOf("await connection();")).toBeLessThan(
-      directoryLoader.indexOf("loadTerms()")
-    );
+    expect(source).toContain('import { unstable_cache } from "next/cache";');
+    expect(source).not.toContain('import { connection } from "next/server";');
+    expect(source).not.toContain("await connection();");
+    expect(source).toContain('tags: ["public-committee"]');
+    expect(source).toContain("loadCachedPublicCommitteeDirectory");
+    expect(source).toContain("loadCachedPublicCommitteeTimelineTerms");
+    expect(revalidationSource).toContain('revalidateTag("public-committee", "max")');
   });
 });

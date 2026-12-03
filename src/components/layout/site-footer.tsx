@@ -174,7 +174,7 @@ export async function SiteFooter() {
           </p>
           <div className="mt-3 grid gap-2 text-sm text-white/80">
             {publicPrimaryNavigation.map((item) => (
-              <Link href={item.href} key={item.href}>
+              <Link href={item.href} key={item.href} prefetch={false}>
                 {item.label}
               </Link>
             ))}
@@ -191,12 +191,13 @@ export async function SiteFooter() {
                 className="site-footer__header-repeat"
                 href={item.href}
                 key={item.href}
+                prefetch={false}
               >
                 {item.label}
               </Link>
             ))}
             {publicFooterNavigation.map((item) => (
-              <Link href={item.href} key={item.href}>
+              <Link href={item.href} key={item.href} prefetch={false}>
                 {item.label}
               </Link>
             ))}
@@ -209,7 +210,7 @@ export async function SiteFooter() {
           </p>
           <div className="mt-3 grid gap-2 text-sm text-white/80">
             {publicPolicyNavigation.map((item) => (
-              <Link href={item.href} key={item.href}>
+              <Link href={item.href} key={item.href} prefetch={false}>
                 {item.label}
               </Link>
             ))}

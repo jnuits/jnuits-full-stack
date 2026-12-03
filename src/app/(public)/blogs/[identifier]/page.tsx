@@ -16,6 +16,8 @@ import {
   getPublishedBlogByIdentifier,
 } from "@/lib/content/public-content";
 
+export const revalidate = 300;
+
 type BlogDetailParams = {
   params: Promise<{ identifier: string }>;
 };

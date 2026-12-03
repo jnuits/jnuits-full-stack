@@ -251,6 +251,20 @@ function extractRoleCodes(rows: Array<{ rbac_platform_roles?: unknown }>) {
 }
 
 async function resolveViewerContext(): Promise<ViewerContext> {
+  const cookieStore = await cookies();
+  const hasAuthCookies = cookieStore
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-"));
+
+  if (!hasAuthCookies) {
+    return {
+      userId: null,
+      signedIn: false,
+      directoryVerified: false,
+      isOperator: false,
+    };
+  }
+
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims as Record<string, unknown> | undefined;
@@ -265,7 +279,6 @@ async function resolveViewerContext(): Promise<ViewerContext> {
     };
   }
 
-  const cookieStore = await cookies();
   const directoryVerified = isDirectoryVerifiedForUser(cookieStore, userId);
   const admin = createAdminClient();
 

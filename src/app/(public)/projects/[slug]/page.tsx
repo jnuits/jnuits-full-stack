@@ -6,6 +6,8 @@ import { brandProfile } from "@/lib/branding";
 import { getProjectBySlug } from "@/lib/content/projects";
 import { getAppBaseUrl } from "@/lib/env";
 
+export const revalidate = 300;
+
 export async function generateMetadata({
   params,
 }: {

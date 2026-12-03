@@ -1,6 +1,6 @@
 import "server-only";
 
-import { connection } from "next/server";
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
 
 import type {
@@ -237,10 +237,8 @@ async function loadAdvisors() {
   );
 }
 
-export const getPublicCommitteeDirectory = cache(
+const loadCachedPublicCommitteeDirectory = unstable_cache(
   async (): Promise<PublicCommitteeDirectory> => {
-    await connection();
-
     const [terms, advisors] = await Promise.all([loadTerms(), loadAdvisors()]);
     const termIds = terms.map((term) => term.id);
     const [positions, assignments] = await Promise.all([
@@ -270,7 +268,42 @@ export const getPublicCommitteeDirectory = cache(
       roles,
       terms,
     });
+  },
+  ["public-committee-directory"],
+  {
+    revalidate: 300,
+    tags: ["public-committee"],
   }
+);
+
+const loadCachedPublicCommitteeTimelineTerms = unstable_cache(
+  async (): Promise<PublicCommitteeTerm[]> => {
+    const terms = await loadTerms();
+    return projectPublicCommitteeDirectory({
+      advisors: [],
+      assignments: [],
+      departments: [],
+      members: [],
+      positions: [],
+      roles: [],
+      terms,
+    }).terms;
+  },
+  ["public-committee-timeline-terms"],
+  {
+    revalidate: 300,
+    tags: ["public-committee"],
+  }
+);
+
+export const getPublicCommitteeDirectory = cache(
+  async (): Promise<PublicCommitteeDirectory> =>
+    loadCachedPublicCommitteeDirectory()
+);
+
+export const getPublicCommitteeTimelineTerms = cache(
+  async (): Promise<PublicCommitteeTerm[]> =>
+    loadCachedPublicCommitteeTimelineTerms()
 );
 
 function matchCommitteeAlias(

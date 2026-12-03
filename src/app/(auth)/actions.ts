@@ -512,7 +512,7 @@ async function loginForPortal(portal: LoginPortal, formData: FormData) {
     }
   }
 
-  revalidatePath("/", "layout");
+  revalidatePath(portal === "admin" ? "/admin" : "/portal", "layout");
   redirect(redirectPath);
 }
 
@@ -905,7 +905,8 @@ export async function claimProfile(formData: FormData) {
   await supabase.auth.refreshSession();
   await supabase.auth.getClaims();
 
-  revalidatePath("/", "layout");
+  revalidatePath("/portal", "layout");
+  revalidatePath("/members");
   redirect(postClaimPath);
 }
 

@@ -7,7 +7,7 @@ vi.mock("@/lib/auth/session", () => ({ requireAdminPermission: async (permission
   return { user: { id: "11111111-1111-4111-8111-111111111111" }, roles: ["content_admin"] };
 } }));
 vi.mock("next/navigation", () => ({ redirect: (url: string) => { throw new Error(`Redirect ${url}`); } }));
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }));
 vi.mock("@/lib/admin/flash", () => ({ setAdminFlash: async (flash: {tone: string}) => { state.flashes.push(flash); } }));
 vi.mock("@/lib/content/media-assets", () => ({ insertAuditEvent: vi.fn(), upsertCloudinaryMediaAsset: vi.fn() }));
 import { createProject, updateProject } from "./actions";

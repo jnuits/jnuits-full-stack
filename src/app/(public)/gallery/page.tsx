@@ -305,6 +305,7 @@ export default async function GalleryPage({
                       query,
                       year,
                     })}
+                    prefetch={false}
                   >
                     Previous
                   </Link>
@@ -329,6 +330,7 @@ export default async function GalleryPage({
                       year,
                     })}
                     key={pageNumber}
+                    prefetch={false}
                   >
                     {pageNumber}
                   </Link>
@@ -343,6 +345,7 @@ export default async function GalleryPage({
                       query,
                       year,
                     })}
+                    prefetch={false}
                   >
                     Next
                   </Link>
