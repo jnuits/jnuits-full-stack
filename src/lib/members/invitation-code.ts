@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createHmac, randomBytes } from "node:crypto";
+import { createHmac, randomInt } from "node:crypto";
 import {
   getApplicationMacKey,
   getApplicationMacKeys,
@@ -31,11 +31,10 @@ export function hashInvitationCodeCandidates(value: string) {
 }
 
 export function generateInvitationCode(length = 12) {
-  const bytes = randomBytes(length);
   let output = "";
 
-  for (let index = 0; index < bytes.length; index += 1) {
-    output += INVITATION_ALPHABET[bytes[index] % INVITATION_ALPHABET.length];
+  for (let index = 0; index < length; index += 1) {
+    output += INVITATION_ALPHABET[randomInt(INVITATION_ALPHABET.length)];
   }
 
   return output;

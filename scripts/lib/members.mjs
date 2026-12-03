@@ -264,11 +264,10 @@ export function hashInvitationCode(value) {
 }
 
 export function generateInvitationCode(length = 12) {
-  const bytes = crypto.randomBytes(length);
   let output = "";
 
-  for (let index = 0; index < bytes.length; index += 1) {
-    output += INVITATION_ALPHABET[bytes[index] % INVITATION_ALPHABET.length];
+  for (let index = 0; index < length; index += 1) {
+    output += INVITATION_ALPHABET[crypto.randomInt(INVITATION_ALPHABET.length)];
   }
 
   return output;

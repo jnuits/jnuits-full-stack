@@ -91,13 +91,16 @@ describe("membership and alumni PII denial", () => {
   });
 
   it("grants review and export exclusively to admin and super admin", () => {
-    for (const permission of PII_PERMISSIONS) {
-      const escaped = permission.replace(/\./g, "\\.");
-      const grants = PLATFORM_MIGRATION.match(
-        new RegExp(`\\('([a-z_]+)', '${escaped}'\\)`, "g")
-      );
+    const allRolePermissionGrants = Array.from(
+      PLATFORM_MIGRATION.matchAll(/\('([a-z_]+)', '([^']+)'\)/g)
+    );
 
-      expect(grants?.slice().sort()).toEqual([
+    for (const permission of PII_PERMISSIONS) {
+      const grants = allRolePermissionGrants
+        .filter((match) => match[2] === permission)
+        .map((match) => match[0]);
+
+      expect(grants.slice().sort()).toEqual([
         `('admin', '${permission}')`,
         `('super_admin', '${permission}')`,
       ]);

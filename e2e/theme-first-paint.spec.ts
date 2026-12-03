@@ -221,8 +221,16 @@ test("negative control exposes the server light theme when the bootstrap is remo
   await page.route(new URL("/", baseURL).href, async route => {
     const response = await route.fetch();
     const body = await response.text();
-    const withoutBootstrap = body.replace(/<script[^>]*id="jnuits-theme-init"[^>]*>[\s\S]*?<\/script>/, "");
+    const markerIndex = body.indexOf('id="jnuits-theme-init"');
+    expect(markerIndex).toBeGreaterThan(-1);
+    const openStart = body.lastIndexOf("<script", markerIndex);
+    const closeTag = "</script>";
+    const closeEnd = body.indexOf(closeTag, markerIndex);
+    expect(openStart).toBeGreaterThan(-1);
+    expect(closeEnd).toBeGreaterThan(markerIndex);
+    const withoutBootstrap = `${body.slice(0, openStart)}${body.slice(closeEnd + closeTag.length)}`;
     expect(withoutBootstrap).not.toBe(body);
+    expect(withoutBootstrap).not.toContain('id="jnuits-theme-init"');
     await route.fulfill({ response, body: withoutBootstrap });
   });
   try {

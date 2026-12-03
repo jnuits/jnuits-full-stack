@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import sanitizeHtml from "sanitize-html";
 import { z } from "zod";
 
 import { requirePortalUser } from "@/lib/auth/session";
@@ -117,8 +118,24 @@ export async function updateAdvisorProfileAction(formData: FormData) {
   redirect("/portal/advisor/profile?message=profile-saved");
 }
 
+const PLAIN_TEXT_ENTITIES: Record<string, string> = {
+  amp: "&",
+  apos: "'",
+  gt: "",
+  lt: "",
+  quot: '"',
+};
+
 function stripHtmlTags(value: string) {
-  return value.replace(/<[^>]*>/g, "").trim();
+  return sanitizeHtml(value, {
+    allowedAttributes: {},
+    allowedTags: [],
+    disallowedTagsMode: "discard",
+  })
+    .replace(/&(amp|apos|gt|lt|quot|#39);/g, (_, entity: string) =>
+      entity === "#39" ? "'" : (PLAIN_TEXT_ENTITIES[entity] ?? "")
+    )
+    .trim();
 }
 
 export async function saveAdvisorSpeechAction(formData: FormData) {
