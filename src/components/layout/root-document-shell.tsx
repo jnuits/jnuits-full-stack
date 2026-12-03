@@ -51,6 +51,7 @@ export function RootDocumentShell({
       data-scroll-behavior="smooth"
       className={`${rootFontClassNames} h-full antialiased`}
     >
+      {/* eslint-disable-next-line @next/next/no-head-element -- Shared App Router root layout shell */}
       <head>
         <ThemeInitScript nonce={nonce} />
       </head>
