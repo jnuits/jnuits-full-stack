@@ -132,7 +132,7 @@ test("production head bootstrap and executable scripts share the strict response
   expect(authHead).toContain('id="jnuits-theme-init"');
   const bootstrap = authHead?.match(/<script([^>]*)id="jnuits-theme-init"([^>]*)>/)?.[0];
   expect(bootstrap).toContain(`nonce="${nonce}"`);
-  for (const script of authHtml.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)) {
+  for (const script of authHtml.matchAll(/<script\b([^>]*)>/gi)) {
     const type = script[1].match(/type=["']([^"']+)["']/i)?.[1];
     if (!type || type === "text/javascript" || type === "module") {
       expect(script[1]).toContain(`nonce="${nonce}"`);
