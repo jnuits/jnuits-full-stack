@@ -168,6 +168,30 @@ export async function updateSession(request: NextRequest, forwardedHeaders?: Hea
     },
   });
 
+  const pathname = request.nextUrl.pathname;
+  // Anonymous requests carry no Supabase auth cookies at all, so skip creating
+  // the Supabase SSR client and avoid auth round-trips entirely.
+  const hasAuthCookies = request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-"));
+
+  if (!hasAuthCookies) {
+    if (isProtectedPath(pathname)) {
+      return redirectWithCookies(
+        request,
+        supabaseResponse,
+        isAdminInvitationAcceptPath(pathname)
+          ? "/portal/login"
+          : isAdminPath(pathname)
+            ? "/admin/login"
+            : "/portal/login",
+        { next: `${pathname}${request.nextUrl.search}` }
+      );
+    }
+
+    return supabaseResponse;
+  }
+
   const supabase = createServerClient<Database>(
     getSupabaseUrl(),
     getSupabasePublishableKey(),
@@ -202,22 +226,10 @@ export async function updateSession(request: NextRequest, forwardedHeaders?: Hea
     }
   );
 
-  const pathname = request.nextUrl.pathname;
-  // Anonymous requests carry no Supabase auth cookies at all, so the auth
-  // round-trips could only confirm "no session" before falling through to
-  // the protected-path redirect. Skip them to keep public pageviews off the
-  // auth-service critical path; any sb-* cookie means real session work.
-  const hasAuthCookies = request.cookies
-    .getAll()
-    .some((cookie) => cookie.name.startsWith("sb-"));
   const {
     data: { user },
-  } = hasAuthCookies
-    ? await supabase.auth.getUser()
-    : { data: { user: null } };
-  const { data } = hasAuthCookies
-    ? await supabase.auth.getClaims()
-    : { data: null };
+  } = await supabase.auth.getUser();
+  const { data } = await supabase.auth.getClaims();
   const claims = (data?.claims || null) as Record<string, unknown> | null;
   const hasSession = Boolean(user);
   const claimSnapshot = extractRBACClaims(claims);
