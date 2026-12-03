@@ -348,6 +348,7 @@ function OfficialContact({ googleBusinessHref, settings, socialLinks }: Official
               <Link
                 key={href}
                 href={href}
+                prefetch={false}
                 className="group flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 <Icon
