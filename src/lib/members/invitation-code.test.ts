@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  generateInvitationCode,
   hashInvitationCode,
   hashInvitationCodeCandidates,
 } from "./invitation-code";
@@ -16,5 +17,10 @@ describe("invitation code MAC rotation", () => {
     expect(candidates).toHaveLength(2);
     expect(candidates[0]).toBe(hashInvitationCode("INVITE-CODE"));
     expect(new Set(candidates).size).toBe(2);
+  });
+
+  it("generates unbiased codes of the requested length from the allowed alphabet", () => {
+    const code = generateInvitationCode(16);
+    expect(code).toMatch(/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{16}$/);
   });
 });

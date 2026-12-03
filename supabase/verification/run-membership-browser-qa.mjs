@@ -2,6 +2,7 @@ import { createRequire } from "node:module";
 import { spawn, spawnSync, execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { request as loopbackHttpRequest } from "node:http";
 import assert from "node:assert/strict";
 const repo = process.cwd();
 const scratch = process.env.MEMBERSHIP_BROWSER_QA_WORKDIR;
@@ -67,9 +68,18 @@ const server = spawn(process.execPath, [`${repo}/node_modules/next/dist/bin/next
 let diagnostics = "";
 server.stdout.on("data", data => { diagnostics = `${diagnostics}${data}`.slice(-12000); });
 server.stderr.on("data", data => { diagnostics = `${diagnostics}${data}`.slice(-12000); });
+const probeLoopback = (port, path) => new Promise((resolve, reject) => {
+  const req = loopbackHttpRequest({ hostname: "127.0.0.1", port, path, method: "GET", timeout: 5000 }, response => {
+    response.resume();
+    resolve(response.statusCode ?? 500);
+  });
+  req.on("timeout", () => { req.destroy(new Error("timeout")); });
+  req.on("error", reject);
+  req.end();
+});
 const browser = await chromium.launch({ headless: true }); let combinations = 0;
 try {
-  for (let attempt = 0; attempt < 120; attempt++) { try { const response = await fetch("http://127.0.0.1:3119/portal/login"); if (response.status < 500) break; } catch {} await new Promise(resolve => setTimeout(resolve, 500)); if (attempt === 119) throw new Error("Local Next.js did not become ready."); }
+  for (let attempt = 0; attempt < 120; attempt++) { try { const status = await probeLoopback(3119, "/portal/login"); if (status < 500) break; } catch {} await new Promise(resolve => setTimeout(resolve, 500)); if (attempt === 119) throw new Error("Local Next.js did not become ready."); }
   for (const account of accounts) {
     const context = await browser.newContext();
     await context.addCookies(account.cookies.map(({ name, value }) => ({ name, value, domain: "127.0.0.1", path: "/", sameSite: "Lax" })));

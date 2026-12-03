@@ -318,8 +318,17 @@ try {
   }
   next = spawn(process.execPath, [join(repo, "node_modules/next/dist/bin/next"), ...(profileQA ? ["start"] : ["dev", "--webpack"]), "--hostname", "127.0.0.1", "--port", "3127"], { cwd: repo, env, stdio: ["ignore", "pipe", "pipe"] });
   next.stdout.on("data", capture); next.stderr.on("data", capture);
+  const probeLoopback = (port, path) => new Promise((resolve, reject) => {
+    const req = proxyHttpRequest({ hostname: "127.0.0.1", port, path, method: "GET", timeout: 5000 }, response => {
+      response.resume();
+      resolve(response.statusCode ?? 500);
+    });
+    req.on("timeout", () => { req.destroy(new Error("timeout")); });
+    req.on("error", reject);
+    req.end();
+  });
   let ready = false;
-  for (let attempt = 0; attempt < 120; attempt++) { if (next.exitCode !== null) break; try { const response = await fetch("http://127.0.0.1:3127/admin/login", { signal: AbortSignal.timeout(5000) }); if (response.status < 500) { ready = true; break; } } catch {} await new Promise(resolve => setTimeout(resolve, 500)); }
+  for (let attempt = 0; attempt < 120; attempt++) { if (next.exitCode !== null) break; try { const status = await probeLoopback(3127, "/admin/login"); if (status < 500) { ready = true; break; } } catch {} await new Promise(resolve => setTimeout(resolve, 500)); }
   assert.ok(ready, `Disposable Next.js server not ready. ${diagnostics}`);
   if (profileQA) {
     const tlsKey = join(scratch, "fixture-tls.key"), tlsCert = join(scratch, "fixture-tls.crt");

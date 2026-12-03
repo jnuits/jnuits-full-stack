@@ -10,6 +10,7 @@ const {
   buildSpawnInvocation,
   resolveSpawnCommand,
   runSupabaseMigrationList,
+  spawnTrustedSupabaseCli,
 } = require("./lib/migration-parity.cjs");
 
 describe("migration parity checker", () => {
@@ -190,5 +191,15 @@ describe("migration parity checker", () => {
         }),
       })
     ).toThrow(/no access token was available/);
+  });
+
+  it("rejects untrusted executables and Windows shell metacharacters", () => {
+    expect(() =>
+      spawnTrustedSupabaseCli({ args: ["--version"], command: "sh" }, {})
+    ).toThrow(/Untrusted SUPABASE_CLI_COMMAND executable/);
+
+    expect(() =>
+      buildSpawnInvocation("npx.cmd", ["--yes", "supabase&calc"], "win32")
+    ).toThrow(/shell metacharacters/);
   });
 });

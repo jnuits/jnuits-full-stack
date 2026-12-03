@@ -124,7 +124,7 @@ test("public HTML serves static CSP while auth HTML disallows transforms and use
     const nonce = csp.match(/'nonce-([^']+)'/)?.[1];
     expect(nonce).toBeTruthy();
     const html = await response.text();
-    const scripts = [...html.matchAll(/<script\b[^>]*>/g)].map(match => match[0]);
+    const scripts = [...html.matchAll(/<script\b[^>]*>/gi)].map(match => match[0]);
     expect(scripts.length).toBeGreaterThan(0);
     for (const script of scripts.filter(tag => !/src=/.test(tag) || tag.includes("/_next/"))) {
       expect(script.match(/nonce="([^"]+)"/)?.[1]).toBe(nonce);
