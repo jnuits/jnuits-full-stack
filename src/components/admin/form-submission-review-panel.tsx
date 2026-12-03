@@ -65,8 +65,15 @@ function FormSubmissionReviewPanelContent() {
   // operator to find or paste an identifier.
   useEffect(() => {
     if (!requestedFormId) return;
-    setFormId(requestedFormId);
-    void load(requestedFormId, "", "");
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (!active) return;
+      setFormId(requestedFormId);
+      void load(requestedFormId, "", "");
+    });
+    return () => {
+      active = false;
+    };
   }, [load, requestedFormId]);
 
   const notice = message || inventoryError;

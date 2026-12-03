@@ -464,8 +464,14 @@ export function PublicFormScreen({ captcha, form, kind, linkedEventId }: PublicF
       return;
     }
 
+    let cancelled = false;
     focusAndReveal(document.getElementById(`${idPrefix}-${pendingFocusFieldId}`));
-    setPendingFocusFieldId(null);
+    void Promise.resolve().then(() => {
+      if (!cancelled) setPendingFocusFieldId(null);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [idPrefix, pendingFocusFieldId]);
 
   /**

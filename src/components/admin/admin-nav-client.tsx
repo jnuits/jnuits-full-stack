@@ -152,10 +152,11 @@ export function AdminNavClient({
     return () => window.removeEventListener("keydown", handleGlobalKeyDown);
   }, []);
 
-  useEffect(() => {
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
     if (open) setOpen(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname]);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -177,21 +178,19 @@ export function AdminNavClient({
     };
   }, [open]);
 
-  useEffect(() => {
-    if (!activeGroupLabel || !collapsibleGroups.has(activeGroupLabel)) {
-      return;
-    }
-
-    setExpandedGroups((current) => {
-      if (current.has(activeGroupLabel)) {
-        return current;
-      }
-
-      const next = new Set(current);
+  const [prevActiveGroupLabel, setPrevActiveGroupLabel] = useState(activeGroupLabel);
+  if (activeGroupLabel !== prevActiveGroupLabel) {
+    setPrevActiveGroupLabel(activeGroupLabel);
+    if (
+      activeGroupLabel &&
+      collapsibleGroups.has(activeGroupLabel) &&
+      !expandedGroups.has(activeGroupLabel)
+    ) {
+      const next = new Set(expandedGroups);
       next.add(activeGroupLabel);
-      return next;
-    });
-  }, [activeGroupLabel]);
+      setExpandedGroups(next);
+    }
+  }
 
   function toggleGroup(label: string) {
     setExpandedGroups((current) => {

@@ -31,7 +31,10 @@ export function AdminMFAChallenge({ returnPath = "/admin/dashboard" }: { returnP
   }
 
   useEffect(() => {
-    mounted.current = true; void loadFactors();
+    mounted.current = true;
+    void Promise.resolve().then(() => {
+      if (mounted.current) void loadFactors();
+    });
     return () => { mounted.current = false; };
   }, []);
 
