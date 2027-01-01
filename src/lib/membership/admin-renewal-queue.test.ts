@@ -1,6 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ guard: vi.fn(), rpc: vi.fn(), admin: vi.fn(), reconcile: vi.fn() }));
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/errors/api-error", () => ({ logServerError: vi.fn() }));
 vi.mock("@/lib/auth/session", () => ({ requireAdminPermission: mocks.guard }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: mocks.admin }));
 vi.mock("./reconciliation", () => ({ reconcileMembershipLifecycle: mocks.reconcile }));
@@ -41,4 +42,18 @@ it("fails safely without reading stale rows when reconciliation fails", async ()
   const result = await loadMembershipRenewalQueue({});
   expect(result.error).toMatch(/unavailable/); expect(result.rows).toEqual([]);
   expect(mocks.rpc).not.toHaveBeenCalled();
+});
+it.each([0, 502, 503, 504])("recovers from a transient queue read failure (%s) without repeating reconciliation", async status => {
+  mocks.rpc.mockResolvedValueOnce({ data: null, error: { message: "unavailable" }, status });
+  const result = await loadMembershipRenewalQueue({ renewalQueue: "alumni" });
+  expect(result.error).toBeUndefined();
+  expect(mocks.rpc).toHaveBeenCalledTimes(2);
+  expect(mocks.rpc.mock.calls[1]).toEqual(mocks.rpc.mock.calls[0]);
+  expect(mocks.reconcile).toHaveBeenCalledTimes(1);
+});
+it.each([403, 500, 503])("bounds persistent read failures (%s) and never repeats a denial or SQL error", async status => {
+  mocks.rpc.mockResolvedValue({ data: null, error: { message: "private" }, status });
+  expect((await loadMembershipRenewalQueue({})).error).toMatch(/unavailable/);
+  expect(mocks.rpc).toHaveBeenCalledTimes(status === 503 ? 2 : 1);
+  expect(mocks.reconcile).toHaveBeenCalledTimes(1);
 });
