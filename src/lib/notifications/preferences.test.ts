@@ -67,24 +67,24 @@ describe("optional email preferences", () => {
 
   it("honors opt-out and fails closed when the preference cannot be read", async () => {
     mocks.from.mockReturnValue(
-      preferenceQuery({ data: { ticket_digest_opt_in: false }, error: null })
+      preferenceQuery({ data: { notification_email_opt_in: false }, error: null })
     );
     await expect(
-      allowsOptionalEmail("user-1", "ticket_digest_opt_in")
+      allowsOptionalEmail("user-1", "notification_email_opt_in")
     ).resolves.toBe(false);
 
     mocks.from.mockReturnValue(
       preferenceQuery({ data: null, error: { code: "42501" } })
     );
     await expect(
-      allowsOptionalEmail("user-1", "ticket_digest_opt_in")
+      allowsOptionalEmail("user-1", "notification_email_opt_in")
     ).resolves.toBe(false);
     expect(mocks.logServerError).toHaveBeenCalled();
   });
 
   it("looks up a recipient only after the optional preference permits delivery", async () => {
     mocks.from.mockReturnValue(
-      preferenceQuery({ data: { ticket_digest_opt_in: true }, error: null })
+      preferenceQuery({ data: { notification_email_opt_in: true }, error: null })
     );
     mocks.getUserById.mockResolvedValue({
       data: { user: { email: "operator@example.com" } },
@@ -92,7 +92,7 @@ describe("optional email preferences", () => {
     });
 
     await expect(
-      getOptionalEmailRecipient("user-1", "ticket_digest_opt_in")
+      getOptionalEmailRecipient("user-1", "notification_email_opt_in")
     ).resolves.toBe("operator@example.com");
     expect(mocks.getUserById).toHaveBeenCalledWith("user-1");
   });

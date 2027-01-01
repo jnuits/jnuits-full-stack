@@ -30,7 +30,6 @@ export type AdminNotificationPreferencesFormProps = {
 export function AdminNotificationPreferencesForm({
   ready = true,
   admin_security_email_opt_in = false,
-  admin_recommendation_email_opt_in = false,
   onSave,
   pending = false,
   error: externalError = null,
@@ -38,9 +37,6 @@ export function AdminNotificationPreferencesForm({
   className = "",
 }: AdminNotificationPreferencesFormProps) {
   const [securityOptIn, setSecurityOptIn] = useState(admin_security_email_opt_in);
-  const [recommendationOptIn, setRecommendationOptIn] = useState(
-    admin_recommendation_email_opt_in
-  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [internalError, setInternalError] = useState<string | null>(null);
   const [internalFeedback, setInternalFeedback] = useState<string | null>(null);
@@ -60,7 +56,7 @@ export function AdminNotificationPreferencesForm({
     try {
       const result = await onSave({
         admin_security_email_opt_in: securityOptIn,
-        admin_recommendation_email_opt_in: recommendationOptIn,
+        admin_recommendation_email_opt_in: false,
       });
       if (result && "success" in result && !result.success) {
         setInternalError(result.message || "Failed to update notification preferences.");
@@ -98,7 +94,7 @@ export function AdminNotificationPreferencesForm({
             Admin Notification &amp; Email Preferences
           </h2>
           <p className="text-xs text-[var(--muted-foreground)]">
-            Manage optional email alerts and personal monthly accountability recommendations.
+            Manage optional peer security alerts.
           </p>
         </div>
       </div>
@@ -110,8 +106,7 @@ export function AdminNotificationPreferencesForm({
           <p className="font-semibold">Your own account security mail is separate</p>
           <p className="opacity-90">
             Password-change messages follow the authentication provider&apos;s security settings and
-            verified account address. These preferences control optional peer security alerts
-            and monthly recommendations.
+            verified account address. These preferences control optional peer security alerts.
           </p>
         </div>
       </div>
@@ -150,29 +145,6 @@ export function AdminNotificationPreferencesForm({
               </label>
             </div>
 
-            {/* Monthly Recommendations Opt-in */}
-            <div className="pt-3">
-              <label className="flex items-start gap-3 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  name="admin_recommendation_email_opt_in"
-                  checked={recommendationOptIn}
-                  onChange={(e) => setRecommendationOptIn(e.target.checked)}
-                  disabled={isBusy}
-                  className="mt-1 h-4 w-4 rounded border-[var(--line)] text-[var(--primary,#0284c7)] focus:ring-2 focus:ring-[var(--primary,#0284c7)]"
-                />
-                <div className="space-y-0.5 text-xs">
-                  <span className="font-medium text-[var(--foreground)]">
-                    Receive monthly personal recommendations digest
-                  </span>
-                  <p className="text-[11px] text-[var(--muted-foreground)]">
-                    Receive at most one personalized digest per month highlighting remaining profile
-                    checks, authenticator setup status, and pending review queues. No email is sent when there are no
-                    remaining recommendations.
-                  </p>
-                </div>
-              </label>
-            </div>
           </div>
 
           {activeFeedback && (

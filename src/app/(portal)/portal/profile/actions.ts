@@ -17,11 +17,6 @@ const preferencesSchema = z.object({
     .default("false")
     .transform((value) => value === "true"),
   preferredTheme: z.enum(["system", "light", "dark"]).default("system"),
-  ticketDigestOptIn: z
-    .enum(["true", "false"])
-    .optional()
-    .default("false")
-    .transform((value) => value === "true"),
 });
 
 function readCheckbox(formData: FormData, name: string) {
@@ -79,7 +74,6 @@ export async function savePortalProfilePreferences(formData: FormData) {
       typeof formData.get("preferredTheme") === "string"
         ? formData.get("preferredTheme")
         : "system",
-    ticketDigestOptIn: readCheckbox(formData, "ticketDigestOptIn"),
   });
 
   if (!parsed.success) {
@@ -92,7 +86,6 @@ export async function savePortalProfilePreferences(formData: FormData) {
       member_id: auth.user.memberId,
       notification_email_opt_in: parsed.data.notificationEmailOptIn,
       preferred_theme: parsed.data.preferredTheme,
-      ticket_digest_opt_in: parsed.data.ticketDigestOptIn,
       user_id: auth.user.id,
     },
     { onConflict: "user_id" }

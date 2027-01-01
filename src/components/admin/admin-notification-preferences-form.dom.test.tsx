@@ -4,17 +4,12 @@ import { describe, expect, it, vi } from "vitest";
 import { AdminNotificationPreferencesForm } from "./admin-notification-preferences-form";
 
 describe("AdminNotificationPreferencesForm Component", () => {
-  it("describes empty recommendations rather than promising silence for a complete profile with pending duties",()=>{
-    render(<AdminNotificationPreferencesForm/>);
-    expect(screen.queryByText(/No email is sent if your profile and security checks are 100% complete/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/No email is sent when there are no remaining recommendations/i)).toBeInTheDocument();
-  });
   it("does not assert activated delivery for unverified provider settings",()=>{
     render(<AdminNotificationPreferencesForm ready={false}/>);
     expect(screen.queryByText("Essential account security notices are always active")).not.toBeInTheDocument();
     expect(screen.queryByText(/MFA factor enrollments, and recovery requests/i)).not.toBeInTheDocument();
   });
-  it("renders essential security notice callout and optional toggles with loaded defaults", () => {
+  it("renders essential security notice callout and the security toggle with loaded defaults", () => {
     render(
       <AdminNotificationPreferencesForm
         ready={true}
@@ -30,12 +25,8 @@ describe("AdminNotificationPreferencesForm Component", () => {
     const securityCheckbox = screen.getByLabelText(
       /Receive peer security email alerts/i
     );
-    const recommendationCheckbox = screen.getByLabelText(
-      /Receive monthly personal recommendations digest/i
-    );
-
     expect(securityCheckbox).not.toBeChecked();
-    expect(recommendationCheckbox).toBeChecked();
+    expect(screen.queryByLabelText(/monthly recommendations/i)).not.toBeInTheDocument();
   });
 
   it("submits modified preferences via onSave callback and displays feedback", async () => {

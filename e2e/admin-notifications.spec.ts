@@ -128,10 +128,11 @@ test.describe("owned security notices and optional mail on disposable native Aut
     expect((await fixture("notice_state")).accepted).toBe(0);
   });
 
-  test("monthly recommendations are opt-in, personal and at most one current-month email",async()=>{
+  test("existing monthly preferences do not trigger automatic summaries",async()=>{
     await fixture("notice_enable",{recommendations:true});
-    const first=await job();expect(first.digests).toBe(1);expect(first.sends).toBe(1);
-    const state=await fixture("notice_state");expect(state.accepted).toBe(1);expect(state.subjects[0]).toMatch(/recommendations/i);
-    const repeat=await job();expect(repeat.sends).toBe(0);expect((await fixture("notice_state")).accepted).toBe(1);
+    const first=await job();
+    expect(first.digests).toBe(0);
+    expect(first.sends).toBe(0);
+    expect((await fixture("notice_state")).accepted).toBe(0);
   });
 });

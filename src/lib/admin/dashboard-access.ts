@@ -50,6 +50,12 @@ const capabilityPermissions = {
 
 export const adminDashboardQuickLinks = [
   {
+    capability: "auditRead",
+    href: "/admin/audit",
+    iconKey: "shield",
+    label: "Audit Explorer",
+  },
+  {
     capability: "membershipManage",
     href: "/admin/membership",
     iconKey: "shield",

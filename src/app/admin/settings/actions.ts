@@ -16,10 +16,6 @@ const notificationSettingsSchema = z.object({
     .enum(["true", "false"])
     .default("false")
     .transform((value) => value === "true"),
-  ticketDigestOptIn: z
-    .enum(["true", "false"])
-    .default("false")
-    .transform((value) => value === "true"),
 });
 
 const securitySettingsSchema = z.object({
@@ -44,7 +40,6 @@ export async function saveAdminNotificationSettings(formData: FormData) {
 
   const parsed = notificationSettingsSchema.safeParse({
     notificationEmailOptIn: readCheckbox(formData, "notificationEmailOptIn"),
-    ticketDigestOptIn: readCheckbox(formData, "ticketDigestOptIn"),
   });
 
   if (!parsed.success) {
@@ -59,7 +54,6 @@ export async function saveAdminNotificationSettings(formData: FormData) {
     {
       member_id: auth.user.memberId,
       notification_email_opt_in: parsed.data.notificationEmailOptIn,
-      ticket_digest_opt_in: parsed.data.ticketDigestOptIn,
       user_id: auth.user.id,
     },
     { onConflict: "user_id" }

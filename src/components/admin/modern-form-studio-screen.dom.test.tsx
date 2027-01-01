@@ -8,6 +8,7 @@ import {
   type FormInventoryItem,
 } from "@/components/admin/form-inventory-context";
 import { ModernFormStudioScreen } from "@/components/admin/modern-form-studio-screen";
+import * as studioDefinition from "@/lib/forms/form-studio-definition";
 import { STUDIO_HELP_TEXT_MAX_LENGTH } from "@/lib/forms/form-studio-definition";
 import { findAccessibilityViolations } from "../../../test/setup/axe";
 
@@ -68,6 +69,23 @@ afterEach(() => {
 });
 
 describe("authoring help text in the Form Studio", () => {
+  it("defers conversion until Preview is open and stops after closing it", async () => {
+    const convert = vi.spyOn(studioDefinition, "studioFieldsToDefinition");
+    try {
+      const { user } = await renderStudio();
+      await user.type(helpTextInputs()[0], "Before opening");
+      expect(convert).not.toHaveBeenCalled();
+      await user.click(screen.getByRole("button", { name: "Preview" }));
+      expect(within(previewRegion()).getByRole("textbox", { name: /Full name/ })).toHaveAccessibleDescription("Before opening");
+      await user.click(screen.getByRole("button", { name: "Hide preview" }));
+      convert.mockClear();
+      await user.type(helpTextInputs()[0], " again");
+      expect(convert).not.toHaveBeenCalled();
+    } finally {
+      convert.mockRestore();
+    }
+  });
+
   it("offers an exactly labelled, described input on every question", async () => {
     await renderStudio();
 

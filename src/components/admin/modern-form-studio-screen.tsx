@@ -294,6 +294,7 @@ export function ModernFormStudioScreen() {
    * dropdown, for example) before the operator saves.
    */
   const previewDefinition = useMemo<{ definition: FormDefinition | null; error: null | string }>(() => {
+    if (!preview) return { definition: null, error: null };
     try {
       return { definition: studioFieldsToDefinition(fields), error: null };
     } catch (error) {
@@ -302,7 +303,7 @@ export function ModernFormStudioScreen() {
         error: error instanceof Error ? error.message : "This form cannot be previewed yet.",
       };
     }
-  }, [fields]);
+  }, [fields, preview]);
 
   function fail(error: unknown, fallback: string) {
     setNotice({ text: error instanceof Error ? error.message : fallback, tone: "error" });

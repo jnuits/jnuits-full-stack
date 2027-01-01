@@ -77,10 +77,8 @@ function createAdminClientMock() {
       if (table === "portal_user_settings") {
         return makeQuery({
           data: {
-            mentorship_opt_in: false,
             notification_email_opt_in: true,
             preferred_theme: "system",
-            ticket_digest_opt_in: true,
           },
           error: null,
         });

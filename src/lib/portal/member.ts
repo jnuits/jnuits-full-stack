@@ -27,10 +27,8 @@ type MemberRecord = Omit<Tables<"members">, "verification_code_hash"> & {
 type TimelineRecord = Tables<"membership_lifecycle_events">;
 type WorkplaceRequestRecord = Tables<"profile_update_requests">;
 type PortalUserSettingsRecord = {
-  mentorship_opt_in: boolean;
   notification_email_opt_in: boolean;
   preferred_theme: "dark" | "light" | "system";
-  ticket_digest_opt_in: boolean;
   user_id: string;
 };
 
@@ -163,7 +161,7 @@ export const getPortalMemberSnapshot = cache(async (userId: string) => {
       .limit(8),
     flexibleAdmin
       .from("portal_user_settings")
-      .select("user_id, notification_email_opt_in, ticket_digest_opt_in, preferred_theme, mentorship_opt_in")
+      .select("user_id, notification_email_opt_in, preferred_theme")
       .eq("user_id", userId)
       .maybeSingle(),
   ]);
