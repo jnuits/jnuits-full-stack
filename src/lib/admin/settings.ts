@@ -17,10 +17,8 @@ type SecurityEventRecord = {
 };
 
 type NotificationSettingsRecord = {
-  mentorship_opt_in: boolean;
   notification_email_opt_in: boolean;
   preferred_theme: "dark" | "light" | "system";
-  ticket_digest_opt_in: boolean;
 };
 
 type SecuritySettingsRecord = {
@@ -100,7 +98,7 @@ export async function getAdminSettingsSnapshot() {
       .limit(12),
     admin
       .from("portal_user_settings" as string)
-      .select("notification_email_opt_in, ticket_digest_opt_in, preferred_theme, mentorship_opt_in")
+      .select("notification_email_opt_in, preferred_theme")
       .eq("user_id", auth.user.id)
       .maybeSingle(),
     admin

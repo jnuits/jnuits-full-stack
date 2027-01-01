@@ -37,11 +37,16 @@ vi.mock("@/components/theme/theme-toggle", () => ({
 import { PortalShell } from "@/components/portal/portal-shell";
 
 describe("PortalShell", () => {
+  it("directs members to Contact for support", () => {
+    render(<PortalShell portalRole="member"><p>Overview</p></PortalShell>);
+    expect(screen.getByRole("link", { name: "Contact support" })).toHaveAttribute("href", "/contact");
+    expect(screen.queryByRole("link", { name: /Tickets|Mentorship/ })).not.toBeInTheDocument();
+  });
   it("limits restricted former navigation to membership resolution and account security", () => {
     render(<PortalShell accessMode="restricted" memberName="Fictional Former Member" portalRole="member"><p>Membership choices</p></PortalShell>);
     expect(screen.getByRole("link", { name: "Membership" })).toHaveAttribute("href", "/portal/membership");
     expect(screen.getByRole("link", { name: "Password" })).toBeInTheDocument();
-    for (const name of ["Edit Profile", "Draft Blogs", "My Projects", "Mentorship", "Tickets"]) {
+    for (const name of ["Edit Profile", "Draft Blogs", "My Projects", "Contact support"]) {
       expect(screen.queryByRole("link", { name })).not.toBeInTheDocument();
     }
   });

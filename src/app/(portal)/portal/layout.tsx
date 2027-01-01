@@ -22,24 +22,6 @@ function getPortalPermissionForPath(pathname: string) {
     return "portal.blogs.submit";
   }
 
-  if (pathname.startsWith("/portal/tickets")) {
-    return [
-      "portal.tickets.create_self",
-      "portal.tickets.manage_member",
-      "portal.tickets.manage_alumni",
-      "admin.support.manage",
-    ];
-  }
-
-  if (pathname.startsWith("/portal/mentorship")) {
-    return [
-      "portal.mentorship.request",
-      "portal.mentorship.participate",
-      "portal.community.moderate",
-      "admin.support.manage",
-    ];
-  }
-
   return null;
 }
 

@@ -98,28 +98,6 @@ export async function AdminNotificationSettingsScreen({
                 </span>
               </label>
 
-              <label
-                className="flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-4 transition-colors hover:bg-[var(--card)]"
-                htmlFor="ticket-digest-opt-in"
-              >
-                <input
-                  className="mt-1 h-4 w-4 shrink-0 rounded border-[var(--line)]"
-                  defaultChecked={
-                    snapshot.notificationSettings?.ticket_digest_opt_in ?? true
-                  }
-                  id="ticket-digest-opt-in"
-                  name="ticketDigestOptIn"
-                  type="checkbox"
-                  value="true"
-                />
-                <span className="grid gap-1">
-                  <span className="text-sm font-semibold">Ticket updates</span>
-                  <span className="section-copy">
-                    Receive update notices for support tickets you open or are
-                    assigned to. Email never includes the reply content.
-                  </span>
-                </span>
-              </label>
             </fieldset>
 
             <div className="admin-action-row mt-1">

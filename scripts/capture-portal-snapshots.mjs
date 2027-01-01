@@ -81,8 +81,6 @@ function authenticatedRoutesForRole(portalRole) {
     "/portal/profile/edit",
     "/portal/profile/change-password",
     "/portal/blogs",
-    "/portal/tickets",
-    "/portal/mentorship",
     "/portal/projects",
     "/portal/activity",
     "/portal/login",

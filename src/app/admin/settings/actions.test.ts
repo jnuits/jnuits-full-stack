@@ -50,7 +50,6 @@ describe("saveAdminNotificationSettings", () => {
   it("uses the server-only client for the authenticated operator's own preference row", async () => {
     const formData = new FormData();
     formData.set("notificationEmailOptIn", "true");
-    formData.set("ticketDigestOptIn", "true");
 
     await expect(saveAdminNotificationSettings(formData)).rejects.toThrow(
       "redirect:/admin/settings/notifications?message=settings-saved"
@@ -61,7 +60,6 @@ describe("saveAdminNotificationSettings", () => {
       {
         member_id: null,
         notification_email_opt_in: true,
-        ticket_digest_opt_in: true,
         user_id: "operator-1",
       },
       { onConflict: "user_id" }
@@ -79,7 +77,6 @@ describe("saveAdminNotificationSettings", () => {
       {
         member_id: null,
         notification_email_opt_in: false,
-        ticket_digest_opt_in: false,
         user_id: "operator-1",
       },
       { onConflict: "user_id" }

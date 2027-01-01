@@ -4115,17 +4115,6 @@
   background: color-mix(in oklab, var(--panel) 68%, transparent);
 }
 
-/* ── Portal Message Bubble (Mentorship & Tickets) ────────────────────────── */
-
-.portal-message-bubble {
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  padding: 0.85rem 1rem;
-  background: var(--surface-2);
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
 /* ── Portal Form Grid (Responsive 2-col) ─────────────────────────────────── */
 
 .portal-form-grid-2col {

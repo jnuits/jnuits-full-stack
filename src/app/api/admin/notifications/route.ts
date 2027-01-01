@@ -6,7 +6,7 @@ import { loadOwnAdminNotices, markOwnNoticeRead, loadOwnAdminEmailPreferences, s
 const mutation = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("mark_read"), noticeId: z.uuid() }),
   z.strictObject({ action: z.literal("mark_all_read") }),
-  z.strictObject({ action: z.literal("preferences"), preferences: z.strictObject({ admin_security_email_opt_in: z.boolean(), admin_recommendation_email_opt_in: z.boolean() }) }),
+  z.strictObject({ action: z.literal("preferences"), preferences: z.strictObject({ admin_security_email_opt_in: z.boolean(), admin_recommendation_email_opt_in: z.literal(false) }) }),
 ]);
 const get = withApiGuard(async (request: NextRequest) => {
   try {

@@ -6,13 +6,11 @@ import { asFlexibleClient } from "@/lib/supabase/flexible";
 
 export type OptionalEmailPreference =
   | "notification_email_opt_in"
-  | "ticket_digest_opt_in"
   | "admin_security_email_opt_in"
   | "admin_recommendation_email_opt_in";
 
 const preferenceDefaults:Record<OptionalEmailPreference,boolean>={
   notification_email_opt_in:true,
-  ticket_digest_opt_in:true,
   admin_security_email_opt_in:false,
   admin_recommendation_email_opt_in:false,
 };

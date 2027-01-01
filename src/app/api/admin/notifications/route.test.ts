@@ -21,6 +21,7 @@ it("rejects cross-origin, missing auth and browser-selected recipients before mu
 it("saves only strict optional preferences and never accepts a recipient",async()=>{
  const preferences={admin_security_email_opt_in:true,admin_recommendation_email_opt_in:false};
  expect((await POST(request({action:"preferences",preferences}),context)).status).toBe(200);expect(m.save).toHaveBeenCalledWith(preferences);
+ expect((await POST(request({action:"preferences",preferences:{...preferences,admin_recommendation_email_opt_in:true}}),context)).status).toBe(422);
  expect((await POST(request({action:"preferences",preferences:{...preferences,userId:"other"}}),context)).status).toBe(422);
 });
 it("returns stable unavailable responses without database details",async()=>{

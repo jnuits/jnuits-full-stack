@@ -10,21 +10,7 @@ Sentry.init({
   environment,
   release: process.env.NEXT_PUBLIC_SENTRY_RELEASE,
   tracesSampleRate: process.env.NODE_ENV === "development" ? 1.0 : 0.02,
-  replaysSessionSampleRate: 0,
-  replaysOnErrorSampleRate: 1.0,
   ...getSentryPrivacyOptions(),
-  integrations: [
-    Sentry.replayIntegration({
-      maskAllText: true,
-      maskAllInputs: true,
-      blockAllMedia: true,
-      networkCaptureBodies: false,
-      networkDetailAllowUrls: [],
-      networkDetailDenyUrls: [/.*/],
-      networkRequestHeaders: [],
-      networkResponseHeaders: [],
-    }),
-  ],
 });
 
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;

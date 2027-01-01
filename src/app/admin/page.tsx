@@ -1,6 +1,3 @@
-import { OwnAdminCompletionCards } from "@/components/profile/own-admin-completion-cards";
-import { AdminRecommendationsSection } from "@/components/admin/admin-recommendations-section";
-import { AdminAccountabilitySummarySection } from "@/components/admin/admin-accountability-summary-section";
 import { requireAdminPageUser as requireAdminUser } from "@/lib/admin/activity/page-access";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -23,91 +20,10 @@ import {
   parseAdminFlash,
 } from "@/lib/admin/flash";
 import {
-  canShowDashboardActivity,
-  canShowDashboardDecisionCards,
   getAdminDashboardQuickLinks,
   resolveAdminDashboardCapabilities,
 } from "@/lib/admin/dashboard-access";
 import { createAdminClient } from "@/lib/supabase/admin";
-
-// ── Types ─────────────────────────────────────────────────────────────────────
-
-type ApplicationRecord = {
-  id: string;
-  name: string;
-  email: string;
-  department_code: string | null;
-  batch_label: string | null;
-  student_id: string | null;
-  phone: string | null;
-  facebook_url: string | null;
-  linkedin_url: string | null;
-  photo_url: string | null;
-  status: string;
-  created_at: string;
-  review_note: string | null;
-  reviewed_at: string | null;
-  invitation_id: string | null;
-  processed_member_id: string | null;
-  departments?: { name?: string | null } | { name?: string | null }[] | null;
-};
-
-type WorkplaceRequestRecord = {
-  id: string;
-  member_id: string;
-  payload: unknown;
-  request_type: string;
-  requested_at: string;
-  review_note: string | null;
-  reviewed_at: string | null;
-  status: string;
-  members?:
-    | {
-        current_organization?: string | null;
-        designation?: string | null;
-        email?: string | null;
-        full_name?: string | null;
-        jnuits_id?: string | null;
-        member_type?: string | null;
-        avatar_secure_url?: string | null;
-        professional_visibility?: string | null;
-        work_location?: string | null;
-      }
-    | {
-        current_organization?: string | null;
-        designation?: string | null;
-        email?: string | null;
-        full_name?: string | null;
-        jnuits_id?: string | null;
-        member_type?: string | null;
-        avatar_secure_url?: string | null;
-        professional_visibility?: string | null;
-        work_location?: string | null;
-      }[]
-    | null;
-};
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
-function resolveDepartmentName(
-  departments: ApplicationRecord["departments"],
-  fallbackCode: string | null
-) {
-  if (Array.isArray(departments)) {
-    return departments[0]?.name || fallbackCode || "Department not set";
-  }
-  return departments?.name || fallbackCode || "Department not set";
-}
-
-function relativeTime(iso: string): string {
-  const diff = Date.now() - new Date(iso).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  return `${Math.floor(hrs / 24)}d ago`;
-}
 
 const adminQuickIconMap = {
   barChart: BarChart2,
@@ -132,12 +48,6 @@ export default async function AdminPage() {
   const admin = createAdminClient();
   const dashboardCapabilities = await resolveAdminDashboardCapabilities();
   const canManageMembership = dashboardCapabilities.membershipManage;
-  const canReadAudit = dashboardCapabilities.auditRead;
-  const canViewMembershipDecisions =
-    canManageMembership || dashboardCapabilities.decisionsRead;
-  const showActivityPanels =
-    canManageMembership || canShowDashboardActivity(dashboardCapabilities);
-  const showDecisionCards = canShowDashboardDecisionCards(dashboardCapabilities);
   const quickLinks = getAdminDashboardQuickLinks(dashboardCapabilities);
   const cookieStore = await cookies();
   const flash = parseAdminFlash(
@@ -145,36 +55,12 @@ export default async function AdminPage() {
   );
 
   const [
-    pendingApplicationsResult,
-    recentDecisionsResult,
     pendingCountResult,
     activeInvitationsResult,
     membersCountResult,
     pendingWorkplaceCountResult,
-    recentWorkplaceDecisionsResult,
     pendingProfileChangeCountResult,
-    auditLogsResult,
   ] = await Promise.all([
-    canManageMembership
-      ? admin
-          .from("membership_applications")
-          .select(
-            "id, name, email, department_code, batch_label, student_id, phone, facebook_url, linkedin_url, photo_url, status, created_at, review_note, reviewed_at, invitation_id, processed_member_id, departments(name)"
-          )
-          .eq("status", "pending")
-          .order("created_at", { ascending: true })
-          .limit(12)
-      : Promise.resolve({ data: [] as ApplicationRecord[] }),
-    canViewMembershipDecisions
-      ? admin
-          .from("membership_applications")
-          .select(
-            "id, name, email, status, review_note, reviewed_at, invitation_id, processed_member_id"
-          )
-          .neq("status", "pending")
-          .order("reviewed_at", { ascending: false })
-          .limit(6)
-      : Promise.resolve({ data: [] as ApplicationRecord[] }),
     canManageMembership
       ? admin
           .from("membership_applications")
@@ -198,17 +84,6 @@ export default async function AdminPage() {
           .eq("request_type", "workplace_update")
           .eq("status", "pending")
       : Promise.resolve({ count: 0 }),
-    canViewMembershipDecisions
-      ? admin
-          .from("profile_update_requests")
-          .select(
-            "id, member_id, payload, request_type, requested_at, review_note, reviewed_at, status, members!profile_update_requests_member_id_fkey(full_name, jnuits_id, email, member_type)"
-          )
-          .eq("request_type", "workplace_update")
-          .neq("status", "pending")
-          .order("reviewed_at", { ascending: false })
-          .limit(6)
-      : Promise.resolve({ data: [] as WorkplaceRequestRecord[] }),
     canManageMembership
       ? admin
           .from("profile_update_requests")
@@ -216,38 +91,7 @@ export default async function AdminPage() {
           .eq("request_type", "profile_change")
           .eq("status", "pending")
       : Promise.resolve({ count: 0 }),
-    canReadAudit
-      ? admin
-          .from("audit_events")
-          .select("id, action, entity_type, entity_id, metadata, created_at")
-          .order("created_at", { ascending: false })
-          .limit(12)
-      : Promise.resolve({ data: [] }),
   ]);
-
-  const pendingApplications =
-    (pendingApplicationsResult.data || []) as ApplicationRecord[];
-  const recentDecisions =
-    (recentDecisionsResult.data || []) as ApplicationRecord[];
-  const recentWorkplaceDecisions =
-    (recentWorkplaceDecisionsResult.data || []) as WorkplaceRequestRecord[];
-  const auditLogs = auditLogsResult.data || [];
-
-  const processedMemberIds = recentDecisions
-    .map((d) => d.processed_member_id)
-    .filter((v): v is string => Boolean(v));
-
-  const relatedMembers =
-    canViewMembershipDecisions && processedMemberIds.length > 0
-      ? await admin
-          .from("members")
-          .select("id, jnuits_id")
-          .in("id", processedMemberIds)
-      : { data: [] as { id: string; jnuits_id: string }[] };
-
-  const memberMap = new Map(
-    (relatedMembers.data || []).map((m) => [m.id, m.jnuits_id])
-  );
 
   // Total pending count
   const totalPending =
@@ -259,15 +103,12 @@ export default async function AdminPage() {
     <div className="grid gap-8">
 
       {/* ── Page header ─────────────────────────────────────────────────────── */}
-      <OwnAdminCompletionCards />
-      <AdminRecommendationsSection />
-      <AdminAccountabilitySummarySection />
       <div className="admin-page-header">
         <div>
           <p className="admin-page-header__breadcrumb">Admin</p>
           <h1 className="admin-page-header__title">Dashboard</h1>
           <p className="admin-page-header__desc">
-            Pending queues, moderation actions, membership metrics, and platform activity at a glance.
+            Review pending work and open your authorized workspaces.
           </p>
         </div>
         {totalPending > 0 && (
@@ -379,131 +220,6 @@ export default async function AdminPage() {
         </section>
       ) : null}
 
-      {/* ── Dashboard split: recent queue + audit log ────────────────────────── */}
-      {showActivityPanels ? (
-        <div className="admin-dashboard-split">
-
-        {/* Pending queue summary */}
-        {canManageMembership ? (
-          <section
-            className="glass-card p-5"
-            style={{ borderRadius: "1.2rem" }}
-          >
-          <div className="flex items-center justify-between gap-3 mb-4">
-            <h2 className="font-[family-name:var(--font-heading)] text-lg font-bold tracking-[-0.02em]">
-              Pending queue
-            </h2>
-            <Link href="/admin/applications" className="queue-link text-xs">
-              View all →
-            </Link>
-          </div>
-          {pendingApplications.length === 0 ? (
-            <p className="text-sm text-[var(--muted-foreground)]">
-              No pending applications — queue is clear.
-            </p>
-          ) : (
-            <div className="admin-activity-feed">
-              {pendingApplications.slice(0, 6).map((app) => (
-                <div key={app.id} className="admin-activity-item">
-                  <span className="admin-activity-item__dot" />
-                  <div>
-                    <p className="admin-activity-item__action">{app.name}</p>
-                    <p className="admin-activity-item__meta">
-                      {app.email} ·{" "}
-                      {resolveDepartmentName(app.departments, app.department_code)}
-                    </p>
-                  </div>
-                  <span className="admin-activity-item__time">
-                    {relativeTime(app.created_at)}
-                  </span>
-                </div>
-              ))}
-              {pendingApplications.length > 6 && (
-                <p className="pt-3 text-xs text-[var(--muted-foreground)]">
-                  +{pendingApplications.length - 6} more in queue
-                </p>
-              )}
-            </div>
-          )}
-          </section>
-        ) : null}
-
-        {/* Audit log */}
-        {canReadAudit ? (
-          <section
-            className="glass-card p-5"
-            style={{ borderRadius: "1.2rem" }}
-          >
-          <div className="flex items-center justify-between gap-3 mb-4">
-            <h2 className="font-[family-name:var(--font-heading)] text-lg font-bold tracking-[-0.02em]">
-              Recent activity
-            </h2>
-            <Link href="/admin/audit" className="queue-link text-xs">
-              View all →
-            </Link>
-          </div>
-          {auditLogs.length === 0 ? (
-            <p className="text-sm text-[var(--muted-foreground)]">
-              No audit events recorded yet.
-            </p>
-          ) : (
-            <div className="admin-activity-feed">
-              {auditLogs.slice(0, 5).map((log) => (
-                <div key={log.id as string} className="admin-activity-item">
-                  <span className="admin-activity-item__dot" />
-                  <div>
-                    <p className="admin-activity-item__action">
-                      {((log.action as string) || "system")
-                        .replace(/_/g, " ")
-                        .replace(/\b\w/g, (c) => c.toUpperCase())}
-                    </p>
-                    <p className="admin-activity-item__meta">
-                      {(log.entity_type as string)
-                        ? `on ${log.entity_type}`
-                        : "platform event"}
-                    </p>
-                  </div>
-                  <span className="admin-activity-item__time">
-                    {relativeTime(log.created_at as string)}
-                  </span>
-                </div>
-              ))}
-              {auditLogs.length > 5 && (
-                <details className="admin-expandable-details mt-2">
-                  <summary className="text-xs text-[var(--color-primary)] cursor-pointer py-1 font-medium hover:underline">
-                    +{auditLogs.length - 5} more recent activities
-                  </summary>
-                  <div className="pt-2">
-                    {auditLogs.slice(5).map((log) => (
-                      <div key={log.id as string} className="admin-activity-item">
-                        <span className="admin-activity-item__dot" />
-                        <div>
-                          <p className="admin-activity-item__action">
-                            {((log.action as string) || "system")
-                              .replace(/_/g, " ")
-                              .replace(/\b\w/g, (c) => c.toUpperCase())}
-                          </p>
-                          <p className="admin-activity-item__meta">
-                            {(log.entity_type as string)
-                              ? `on ${log.entity_type}`
-                              : "platform event"}
-                          </p>
-                        </div>
-                        <span className="admin-activity-item__time">
-                          {relativeTime(log.created_at as string)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </details>
-              )}
-            </div>
-          )}
-          </section>
-        ) : null}
-        </div>
-      ) : null}
-
       {/* ── Quick-action tiles ───────────────────────────────────────────────── */}
       {quickLinks.length > 0 ? (
         <section>
@@ -593,125 +309,6 @@ export default async function AdminPage() {
               </Link>
             </div>
           </article>
-        </section>
-      ) : null}
-      {showDecisionCards ? (
-        <section
-          id="decisions"
-          className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.92fr)]"
-        >
-        {canViewMembershipDecisions ? (
-          <article className="route-tile">
-          <h3>Recent queue decisions</h3>
-          <div className="mt-4 grid gap-3">
-            {recentDecisions.length === 0 ? (
-              <p>No approvals or rejections recorded yet in the new stack.</p>
-            ) : (
-              recentDecisions.map((decision) => (
-                <div
-                  key={decision.id}
-                  className="rounded-[1.1rem] border border-[var(--line)] p-4"
-                  style={{
-                    background:
-                      "color-mix(in oklab, var(--panel) 92%, transparent)",
-                  }}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <strong className="font-[family-name:var(--font-heading)] text-lg">
-                      {decision.name}
-                    </strong>
-                    <span className="status-pill">
-                      {decision.status}
-                      {decision.processed_member_id
-                        ? ` • ${
-                            memberMap.get(decision.processed_member_id) ||
-                            "member linked"
-                          }`
-                        : ""}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm text-[var(--muted-foreground)]">
-                    {decision.email}
-                  </p>
-                  {decision.review_note ? (
-                    <p className="mt-3 text-sm leading-7 text-[var(--muted-foreground)]">
-                      {decision.review_note}
-                    </p>
-                  ) : null}
-                </div>
-              ))
-            )}
-          </div>
-          </article>
-        ) : null}
-
-        {canViewMembershipDecisions ? (
-          <article className="route-tile">
-          <h3>Recent workplace moderation</h3>
-          <div className="mt-4 grid gap-3">
-            {recentWorkplaceDecisions.length === 0 ? (
-              <p>No workplace approvals or rejections recorded yet.</p>
-            ) : (
-              recentWorkplaceDecisions.map((request) => {
-                const member = Array.isArray(request.members)
-                  ? request.members[0]
-                  : request.members;
-
-                return (
-                  <div
-                    key={request.id}
-                    className="rounded-[1.1rem] border border-[var(--line)] p-4"
-                    style={{
-                      background:
-                        "color-mix(in oklab, var(--panel) 92%, transparent)",
-                    }}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <strong className="font-[family-name:var(--font-heading)] text-lg">
-                        {member?.full_name || "Linked member"}
-                      </strong>
-                      <span className="status-pill">
-                        {request.status}
-                        {member?.jnuits_id ? ` • ${member.jnuits_id}` : ""}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-sm text-[var(--muted-foreground)]">
-                      {member?.email || request.request_type}
-                    </p>
-                    {request.review_note ? (
-                      <p className="mt-3 text-sm leading-7 text-[var(--muted-foreground)]">
-                        {request.review_note}
-                      </p>
-                    ) : null}
-                  </div>
-                );
-              })
-            )}
-          </div>
-          </article>
-        ) : null}
-
-        {dashboardCapabilities.certificatesManage ||
-        dashboardCapabilities.reconcileManage ? (
-          <div className="grid gap-4" id="certificates">
-          {dashboardCapabilities.certificatesManage ? (
-            <article className="route-tile">
-            <h3>Certificates</h3>
-            <p>
-              Public certificate verification is live through certificate IDs and public verification links. Use the Certificates workspace to create records, import batches, and monitor import history.
-            </p>
-            </article>
-          ) : null}
-          {dashboardCapabilities.reconcileManage ? (
-            <article className="route-tile" id="reconcile">
-            <h3>Batch import and reconciliation</h3>
-            <p>
-              Reconciliation snapshots now live in Reports. Use saved operator reports for migration parity, queue pressure, and cutover evidence.
-            </p>
-            </article>
-          ) : null}
-          </div>
-        ) : null}
         </section>
       ) : null}
     </div>

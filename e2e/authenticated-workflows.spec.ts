@@ -102,11 +102,11 @@ test.describe("optional authenticated workflow smoke", () => {
 
   test("current member reaches portal workflows", async ({ page }) => {
     await signIn(page, accounts.currentMember);
-    for (const route of ["/portal/dashboard", "/portal/profile", "/portal/blogs", "/portal/projects", "/portal/tickets", "/portal/mentorship", "/portal/activity"]) await expectProtectedRoute(page, route);
+    for (const route of ["/portal/dashboard", "/portal/profile", "/portal/blogs", "/portal/projects", "/portal/activity"]) await expectProtectedRoute(page, route);
   });
 
   test("alumni member reaches portal workflows", async ({ page }) => {
     await signIn(page, accounts.alumni);
-    for (const route of ["/portal/dashboard", "/portal/profile", "/portal/blogs", "/portal/projects", "/portal/tickets", "/portal/mentorship", "/portal/activity"]) await expectProtectedRoute(page, route);
+    for (const route of ["/portal/dashboard", "/portal/profile", "/portal/blogs", "/portal/projects", "/portal/activity"]) await expectProtectedRoute(page, route);
   });
 });

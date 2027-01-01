@@ -146,8 +146,6 @@ export const portalNavigation: NavItem[] = [
   { href: "/portal/profile/edit", label: "Edit Profile" },
   { href: "/portal/advisor/profile", label: "Advisor Profile" },
   { href: "/portal/blogs", label: "Draft Blogs" },
-  { href: "/portal/tickets", label: "Tickets" },
-  { href: "/portal/mentorship", label: "Mentorship" },
   { href: "/portal/projects", label: "My Projects" },
   { href: "/portal/activity", label: "Activity" },
   { href: "/portal/profile/change-password", label: "Password" },

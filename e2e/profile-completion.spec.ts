@@ -62,20 +62,21 @@ test.describe("real owned completion and workplace declaration",()=>{
    }finally{await context.close();}
   }
  });
- test("linked admins receive separate owned completion on both self-service hosts",async({page,context})=>{
+ test("linked admins see separate completion cards only in profile settings",async({page,context})=>{
   await login(context,"completionadmin");
-  for(const path of ["/admin","/admin/settings/profile"]){
-   await page.goto(base+path,{waitUntil:"networkidle"});
-   const admin=page.getByRole("region",{name:"Admin profile completeness",exact:true});
-   const member=page.getByRole("region",{name:"Linked member profile completeness",exact:true});
-   await expect(admin).toContainText("of 3");
-   await expect(member).toContainText("of 9");
-   await expect(member).not.toContainText("Synthetic Linked Admin");
-   expect(await admin.getAttribute("aria-labelledby")).not.toBe(await member.getAttribute("aria-labelledby"));
-  }
+  await page.goto(base+"/admin",{waitUntil:"networkidle"});
+  await expect(page.getByRole("heading",{name:"Dashboard",exact:true})).toBeVisible();
+  await expect(page.getByTestId("profile-completion-card")).toHaveCount(0);
+  await page.goto(base+"/admin/settings/profile",{waitUntil:"networkidle"});
+  const admin=page.getByRole("region",{name:"Admin profile completeness",exact:true});
+  const member=page.getByRole("region",{name:"Linked member profile completeness",exact:true});
+  await expect(admin).toContainText("of 3");
+  await expect(member).toContainText("of 9");
+  await expect(member).not.toContainText("Synthetic Linked Admin");
+  expect(await admin.getAttribute("aria-labelledby")).not.toBe(await member.getAttribute("aria-labelledby"));
  });
  test("admin completion is separate and native session guidance does not promise roles",async({page,context})=>{
-  await login(context,"never");await page.goto(`${base}/admin`,{waitUntil:"networkidle"});
+  await login(context,"never");await page.goto(`${base}/admin/settings/profile`,{waitUntil:"networkidle"});
   const card=page.getByTestId("profile-completion-card");await expect(card).toContainText("Admin profile completeness");await expect(card).toContainText("2 of 3");
   const response=await page.request.get(`${base}/api/admin/mfa-suggestion`);expect(response.status()).toBe(200);
   const body=await response.json();expect(body.value.guidance.state).toBe("setup");

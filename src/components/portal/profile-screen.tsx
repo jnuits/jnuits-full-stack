@@ -333,20 +333,6 @@ export async function ProfileScreen({
                     </label>
                   </div>
 
-                  <div style={{ display: "grid", gap: "0.4rem" }}>
-                    <span style={{ fontSize: "0.84rem", fontWeight: 600 }}>Ticket digests</span>
-                    <label style={{ alignItems: "center", display: "flex", gap: "0.55rem", cursor: "pointer" }}>
-                      <input
-                        defaultChecked={snapshot.settings?.ticket_digest_opt_in ?? true}
-                        disabled={!canMutateProfile}
-                        name="ticketDigestOptIn"
-                        type="checkbox"
-                        value="true"
-                      />
-                      <span style={{ fontSize: "0.85rem", color: "var(--foreground)" }}>Receive ticket queue and reply digests</span>
-                    </label>
-                  </div>
-
                   <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "0.35rem" }}>
                     <button className="primary-button" disabled={!canMutateProfile} type="submit">
                       Save preferences
