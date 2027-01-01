@@ -25,7 +25,8 @@ test.describe("production-mode disposable admin repairs",()=>{
   await expect(page.getByLabel("Display name",{exact:true})).toHaveValue("Synthetic audit edited");
   await page.goto(`${base}/admin/admin-profiles?tab=self&profile=forged`);
   await expect(page.getByRole("heading",{name:"My admin profile"})).toBeVisible();
-  await page.goto(`${base}/admin/admin-profiles`);await expect(page).not.toHaveURL(/admin-profiles/);
+  await page.goto(`${base}/admin/admin-profiles`);await expect(page).toHaveURL(base+"/admin");
+  await expect(page.getByRole("heading",{name:"Dashboard",exact:true})).toBeVisible();
   await page.goto(`${base}/admin/content`);await expect(page.locator(".admin-hub-tile").filter({hasText:"Projects"})).toBeVisible();
   await expect(page.getByRole("link",{name:/Contact Settings/})).toHaveCount(0);
   await expect(page.locator('iframe[src*="challenges.cloudflare.com"]')).toHaveCount(0);

@@ -100,7 +100,8 @@ test.describe("trusted admin activity on real disposable Auth and Postgres", () 
     await page.evaluate(()=>{(window as unknown as {fixtureDocument:string}).fixtureDocument="same-document";});
     await page.getByRole("link",{name:"Dashboard",exact:true}).click();
     await expect(page).toHaveURL(base+"/admin");
-    await expect(page.getByTestId("admin-activity-summary")).toBeVisible();
+    await expect(page.getByRole("heading",{name:"Dashboard",exact:true})).toBeVisible();
+    await expect(page.getByTestId("admin-activity-summary")).toHaveCount(0);
     expect(await page.evaluate(()=>(window as unknown as {fixtureDocument:string}).fixtureDocument)).toBe("same-document");
     const state=await fixture("activity_state",{name:"activityreader"});
     expect(state.access).toBe(2);expect(state.entries).toBe(1);
@@ -110,7 +111,8 @@ test.describe("trusted admin activity on real disposable Auth and Postgres", () 
     await page.goto(base + "/admin/settings/profile", {waitUntil:"networkidle"});
     await expect(page.getByTestId("admin-activity-summary")).toBeVisible();
     await page.goto(base + "/admin/audit?view=activity");
-    await expect(page).not.toHaveURL(/\/admin\/audit/);
+    await expect(page).toHaveURL(base+"/admin");
+    await expect(page.getByRole("heading",{name:"Dashboard",exact:true})).toBeVisible();
     await expect(page.getByTestId("admin-activity-panel")).toHaveCount(0);
     const response = await context.request.get(base + "/admin/audit/export?view=activity");
     expect(await response.text()).not.toContain("fixture.work");
