@@ -53,7 +53,7 @@ function trackErrors(page: Page, browserName = "") {
   const tracker = trackDocumentErrors(page, browserName, error => {
     // WebKit reports this provider iframe same-origin denial as a pageerror.
     // Preserve it separately; this public suite does not certify real CAPTCHA.
-    if (/^\/challenges\.cloudflare\.com" from accessing a frame with origin "https:\/\/jnuits\.org\.bd"\. Protocols, domains, and ports must match\.$/.test(error.message)) {
+    if (/^\/challenges\.cloudflare\.com" from accessing a frame with origin "https:\/\/(?:www\.)?jnuits\.org\.bd"\. Protocols, domains, and ports must match\.$/.test(error.message)) {
       providerDiagnostics.get(page)?.push(error.message);
       return true;
     }

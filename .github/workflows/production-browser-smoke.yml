@@ -23,7 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      PLAYWRIGHT_BASE_URL: https://jnuits.org.bd
+      # The apex redirects to www. Match the served origin for script holds and mutation guards.
+      PLAYWRIGHT_BASE_URL: https://www.jnuits.org.bd
       PLAYWRIGHT_RELEASE_SMOKE: "1"
       PLAYWRIGHT_JSON_OUTPUT_NAME: artifacts/reports/production-browser-smoke.json
       PUBLIC_SMOKE_EXPECTED_SHA: ${{ github.event.deployment.sha || github.sha }}
