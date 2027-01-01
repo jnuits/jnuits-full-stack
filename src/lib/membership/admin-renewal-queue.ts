@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { logServerError } from "@/lib/errors/api-error";
 import { requireAdminPermission } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { renewalQueues, type RenewalQueue, type RenewalQueueData } from "./renewal-queue";
@@ -20,11 +21,28 @@ export async function loadMembershipRenewalQueue(params: Record<string, string |
   const rawPage = single(params.renewalPage) || "1";
   const page = /^\d+$/.test(rawPage) ? Math.min(10000, Math.max(1, Number(rawPage))) : 1;
   const base = { queue, page, pageSize: 25, total: 0, rows: [] };
+  let stage = "reconciliation";
   try {
     await reconcileMembershipLifecycle({ batchSize: 500 });
-    const { data, error } = await createAdminClient().rpc("get_membership_admin_queue", { p_queue: queue, p_page: page, p_page_size: 25 });
-    const parsed = result.safeParse(data);
-    if (!error && parsed.success) return { ...base, ...parsed.data };
-  } catch { /* Return a visible safe error rather than a successful empty queue. */ }
+    stage = "queue read";
+    const admin = createAdminClient();
+    const args = { p_queue: queue, p_page: page, p_page_size: 25 };
+    let response = await admin.rpc("get_membership_admin_queue", args);
+    // The queue RPC is STABLE. Retry only the read, never the lifecycle write.
+    if (response.error && [0, 502, 503, 504].includes(response.status)) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+      response = await admin.rpc("get_membership_admin_queue", args);
+    }
+    if (response.error) {
+      stage = "queue read HTTP " + response.status;
+    } else {
+      const parsed = result.safeParse(response.data);
+      if (parsed.success) return { ...base, ...parsed.data };
+      stage = "queue response validation";
+    }
+  } catch {
+    // Only the stage is safe to report. Database errors may contain member data.
+  }
+  logServerError("Membership decisions unavailable", new Error(stage));
   return { ...base, error: "Membership decisions are temporarily unavailable. Refresh before recording a decision." };
 }

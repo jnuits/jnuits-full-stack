@@ -24,6 +24,18 @@ const nativeFetch = globalThis.fetch;
 const {classifyFixtureResendRequest} = require("./admin-notification-qa-policy.cjs");
 globalThis.fetch = async function fixtureFetch(input, init) {
   const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+  if (/^http:\/\/127\.0\.0\.1:55761\/rest\/v1\/rpc\/(?:get_membership_admin_queue|reconcile_membership_lifecycle)(?:\?|$)/.test(url)) {
+    const operation = new URL(url).pathname.split("/").pop();
+    try {
+      const response = await nativeFetch(input, init);
+      if (!response.ok) console.error("Membership fixture RPC", operation, response.status);
+      return response;
+    } catch (error) {
+      const code = error?.cause?.code;
+      console.error("Membership fixture RPC", operation, ["ECONNRESET", "ECONNREFUSED", "UND_ERR_SOCKET", "ETIMEDOUT"].includes(code) ? code : "transport failure");
+      throw error;
+    }
+  }
   const fixture = classifyFixtureResendRequest(url, init);
   if (!fixture) return nativeFetch(input, init);
   if (fixture.kind === "suppression") {
