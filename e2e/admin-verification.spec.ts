@@ -53,7 +53,11 @@ test.describe("disposable admin authorization integration", () => {
       await page.goto(`${baseURL}/admin/membership?renewalQueue=alumni`, { waitUntil: "networkidle" });
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       await expect(page.getByRole("heading", { name: "Renewal and membership decisions" })).toBeVisible();
-      await expect(page.getByRole("checkbox", { name: "Select all on this page" })).toBeEnabled();
+      const queue = page.locator("#membership-renewals");
+      await expect(queue.getByRole("link", { name: "Alumni requests", exact: true })).toHaveAttribute("aria-current", "page");
+      await expect(queue.getByRole("alert")).toHaveCount(0);
+      await expect(queue).toContainText("3 matching records");
+      await expect(queue.getByRole("checkbox", { name: "Select all on this page" })).toBeEnabled();
       await healthy(page);
       await page.screenshot({ path: `${process.env.ADMIN_VERIFICATION_QA_SCREENSHOTS}/routine-${width}-${theme}.png`, fullPage: false });
     }

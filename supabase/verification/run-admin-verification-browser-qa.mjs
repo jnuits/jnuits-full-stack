@@ -44,7 +44,17 @@ function cli(args) {
   const result = process.platform === "win32"
     ? spawnSync("cmd.exe", ["/d", "/s", "/c", "npx", "--yes", "supabase@2.109.1", ...args], { cwd: scratch, encoding: "utf8", maxBuffer: 16e6 })
     : spawnSync("npx", ["--yes", "supabase@2.109.1", ...args], { cwd: scratch, encoding: "utf8", maxBuffer: 16e6 });
-  if (result.status !== 0) throw new Error(`Disposable CLI ${args[0]} failed; credentials/output withheld.`);
+  if (result.status !== 0) {
+    // Never forward CLI output: local credentials can appear even on failure.
+    const output = [result.stderr, result.stdout].join("\n");
+    const reason = result.error ? "process launch"
+      : /SQLSTATE|failed to apply migration/i.test(output) ? "database or migration"
+      : /error pulling image|failed to pull image|toomanyrequests|rate exceeded|\/v2\//i.test(output) ? "container registry"
+      : /unhealthy|health check/i.test(output) ? "container health"
+      : /address already in use|port is already allocated/i.test(output) ? "port conflict"
+      : "unclassified";
+    throw new Error(`Disposable CLI ${args[0]} failed (${reason}, exit ${result.status ?? "unknown"}); credentials/output withheld.`);
+  }
   return result.stdout;
 }
 function sql(query) {
